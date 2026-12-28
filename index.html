@@ -7,8 +7,11 @@ header{top:10px;left:12px;right:12px;display:flex;align-items:center;gap:16px;pa
 @media(max-height:570px){#event{top:53px;max-height:calc(100dvh - 155px)}#goal,#mini{left:25%;max-width:46vw}#tools{left:30%;width:55vw;bottom:90px}#stick{bottom:100px}}
 #event{top:auto;bottom:101px;left:50%;right:auto;transform:translateX(-50%);width:min(720px,calc(100% - 36px));max-height:43dvh;padding:12px 16px;background:#0d1f29f7;animation:none;border-radius:16px;box-shadow:0 16px 50px #06182540}#event h2{display:inline;font-size:16px;margin-left:12px}#event p{margin:5px 0}#event button{display:inline-block;vertical-align:top;width:auto;max-width:100%;margin:5px 5px 0 0;font-size:12px}#event .answers{display:flex;gap:4px}#event .answers button{flex:1;margin-right:0}#event button span{font-size:11px}#event .invoice{background:#ffffff0d;border-radius:7px;padding:6px 10px;font-size:12px}.warn{color:#ffd593;font-size:12px;background:#693e265c;padding:6px 8px;border-radius:6px;margin:6px 0}.warn button,#info button{font-size:11px;padding:4px 6px;margin:3px}#info{max-height:calc(100dvh - 181px);overflow:auto;scrollbar-width:thin}#event.phone{width:270px;text-align:center;bottom:110px;padding:20px;border-radius:29px;border:3px solid #41535d}#event.phone button{padding:12px 18px;text-align:center}#event.phone .answer{background:#177957}.avatar{font-size:48px;display:block;animation:buzz .22s ease-in-out infinite alternate}@keyframes buzz{to{transform:rotate(6deg)}}#tools{z-index:8;bottom:102px}#hud:has(#tools:not([hidden])) #event{visibility:hidden}#hud:has(#event:not([hidden])) #info{display:none}#home{background:linear-gradient(155deg,#102b39f7,#0b1823f5)}#home button{font-size:15px}#home p{font-size:13px}#home #start{border-color:#ffc14c}#home small{letter-spacing:.8px}#map{position:relative;width:100%;height:145px;border-radius:10px;background:linear-gradient(100deg,#335642 24%,#495465 24% 30%,#294d53 30% 65%,#34495d 65%);overflow:hidden}#map button{position:absolute;transform:translate(-50%,-50%);padding:6px}#map i{position:absolute;color:#ffcd48;pointer-events:none}#home input{padding:8px}
 @media(max-width:850px),(max-height:570px){#event,#event.phone{bottom:117px;max-height:46dvh;width:min(94vw,580px);padding:10px}#event .answers{flex-wrap:wrap}#event .answers button{min-width:95px;padding:7px}#event h2{display:block;margin-left:0}#event.phone{width:235px;right:8px;left:auto;transform:none}#tools{bottom:122px}#stick{bottom:140px}#hud:has(#event:not([hidden])) #stick{display:none}}
+#home{container-type:inline-size;overflow-x:hidden;scrollbar-width:thin}#home h1{font:900 clamp(26px,12vw,55px)/.98 Arial,sans-serif;letter-spacing:-.055em;margin:12px 0 8px;white-space:nowrap} @supports(font-size:1cqw){#home h1{font-size:min(17.3cqw,57px)}}.fiction{color:#bdced0;font-size:11px;line-height:1.4;border-top:1px solid #ffffff2b;margin-top:12px;padding-top:10px}
+#sound{display:inline-block;white-space:nowrap}
+@media(max-width:440px){#home{padding:18px}#home p{font-size:12px}#home small{font-size:10px;margin:5px 0}#home button{font-size:14px}header{gap:3px;font-size:10px}#cash,#clock{font-size:12px}#sound{padding:6px 4px;font-size:10px}#crew{font-size:10px}}
 </style><canvas id=view></canvas><canvas id=rain></canvas>
-<section id=home><small>Sector 65 • Haryana</small><h1>GURGAON<br><b>BUILDER</b></h1><small>Real-Life Tycoon</small><p>Build Gurgaon’s tallest skyline. Reach #1 before missed payments shut your company.</p><label for=company>Company name</label><input id=company value="Gurgaon Infra Co." maxlength=28><button hidden id=resume class=gold>Continue</button><button id=start class=gold>Career • Endless</button><button id=quick>Quick Shift • Deliver one Kothi</button><small id=saveInfo></small><p>WASD, arrows or tap to walk. Drag to orbit, scroll or +/− to zoom. E interacts. M or Tab opens fast travel.</p><small>Desktop WebGL recommended • Touch supported</small></section>
+<section id=home><small>Sector 58 • Haryana</small><h1>GURGAON<br><b>BUILDER</b></h1><small>Real-Life Tycoon</small><p>Build Gurgaon’s tallest skyline. Reach #1 before missed payments shut your company.</p><label for=company>Company name</label><input id=company value="Gurgaon Infra Co." maxlength=28><button hidden id=resume class=gold>Continue</button><button id=start class=gold>Career • Endless</button><button id=quick>Quick Shift • Deliver one Kothi</button><small id=saveInfo></small><p>WASD, arrows or tap to walk. Drag to orbit, scroll or +/− to zoom. E interacts. M or Tab opens fast travel.</p><small>Desktop WebGL recommended • Touch supported</small><div class="fiction">Fictional game inspired by Gurgaon. Builders, characters and events are invented. No affiliation with real developers or authorities.</div></section>
 <div id=hud hidden>
 <header><div id=brand></div><b id=cash></b><div id=clock></div><span id=crew></span><span id=saved></span><button id=quality>Low</button><button id=sound>Sound on</button><button id=pause>Ⅱ</button></header>
 <div id=goal></div><aside id=rank></aside><aside id=info></aside><div id=event hidden></div><div id=mini hidden></div><div id=reward hidden></div>
@@ -41,13 +44,81 @@ const $=id=>document.getElementById(id),cash=n=>'₹'+Math.round(1000*n).toLocal
  patch(host,template.content)
 },button=(id,t,g='')=>'<button data-a="'+id+'" class="'+g+'">'+t+'</button>',key='gurgaon.site.v3'
 let s=null,mode='intro',audio,on=true,angle=.78,zoom=1,sceneDirty=true,high=false,player,people=[],vehicles=[],glints=[],rail=[],demoBits=[],stamp=0,lastUI=0,lastDraw=0,cinema=0,follow=null,panX=0,panZ=0,focusZoom=1,tab='',dirty=true,storageOK=true,drag,down,keys=new Set(),joy=[0,0],inMotion=false,target=null,labels=[],lastSave=0,near=-1,celebrate=0,fxText='',signs=[],jib=[],idleFrame=0
-function fx(id){
-if(!audio||!on)return
-let patterns={crisis:[[155,52,.2,0,'triangle'],[111,44,.19,.17,'triangle'],[280,194,.35,.27,'sawtooth']],oops:[[380,122,.36,0,'triangle'],[177,72,.44,.22,'sawtooth'],[96,300,.16,.62,'sine']],cash:[[1260,1290,.1,0],[1890,1900,.25,.08]],win:[[392,392,.14,.22],[494,494,.13,.32],[587,587,.18,.44],[784,784,.34,.56]]}
-for(let [a,b,d,offset,type='sine'] of patterns[id]){let t=audio.currentTime+offset,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='sawtooth'?.023:.085,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d+.01)}}
-function tone(f=500,d=.1){if(!on||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d)}
+// All sound is synthesized in this page. Three buses share one limiter and mute.
+let master,fxBus,musicBus,airBus,ringBus,noiseBuffer,ambience={},nextMusic=0,beat=0,nextStorm=0,lastTrain=-1,lastHorn=0,weatherKey='',lastFloor=-5
+function unlock(){
+ if(!audio){
+  let Context=window.AudioContext||window.webkitAudioContext;if(!Context)return
+  try{audio=new Context({latencyHint:'interactive'})}catch{return}
+  master=audio.createGain();master.gain.value=on?.79:0;master.connect(audio.destination)
+  let limiter=audio.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=7;limiter.ratio.value=7;limiter.attack.value=.004;limiter.release.value=.16;limiter.connect(master)
+  function bus(n){let b=audio.createGain();b.gain.value=n;b.connect(limiter);return b}
+  fxBus=bus(.88);musicBus=bus(.105);airBus=bus(.56)
+  noiseBuffer=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate)
+  let data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  for(let [id,f,q] of [['rain',3700,.65],['wind',380,.75]]){
+   let src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain()
+   src.buffer=noiseBuffer;src.loop=true;filter.type='bandpass';filter.frequency.value=f;filter.Q.value=q;gain.gain.value=0
+   src.connect(filter).connect(gain).connect(airBus);src.start();ambience[id]={gain:gain.gain,f:filter.frequency}
+  }
+ }
+ if(on&&audio.state!=='running')audio.resume().catch(()=>{})
+}
+for(const ev of ['pointerdown','click','keydown','touchend'])document.addEventListener(ev,unlock,{capture:true,passive:true})
+function mix(n){on=n;let b=$('sound');b.textContent=n?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(n));if(!audio)return
+ if(on)unlock();master.gain.cancelScheduledValues(audio.currentTime);master.gain.setTargetAtTime(n?.79:0,audio.currentTime,.004)
+ if(!n){endRing();navigator.vibrate?.(0)}else{tone(760);if(s?.event?.ring)sfx('ring')}
+}
+function voice(a,b,d,at=0,amp=.12,type='sine',bus=fxBus,attack=.008){
+ if(!audio||!on||!bus)return
+ let t=audio.currentTime+at,g=audio.createGain(),src
+ if(type==='noise'){src=audio.createBufferSource();src.buffer=noiseBuffer;let f=audio.createBiquadFilter();f.type='bandpass';f.Q.value=.72;f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+d);src.connect(f).connect(g)}
+ else{src=audio.createOscillator();src.type=type;src.frequency.setValueAtTime(a,t);src.frequency.exponentialRampToValueAtTime(b,t+d);src.connect(g)}
+ g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(amp,t+Math.min(attack,d*.75));g.gain.exponentialRampToValueAtTime(.00001,t+d);g.connect(bus);src.start(t);src.stop(t+d+.02)
+}
+function tone(f=500,d=.12){voice(f,f,d,0,.12)}
+function endRing(){if(ringBus){ringBus.disconnect();ringBus=null}}
+function hit(t,p=1){voice(182*p,56*p,.42,t,.32,'triangle');voice(1500,250,.14,t,.14,'noise');voice(332*p,129*p,.18,t,.14)}
+function sfx(k){
+ if(!on||!audio)return
+ let play=(notes,amp=.15,wave='sine')=>notes.forEach(([a,b,d,t])=>voice(a,b,d,t,amp,wave))
+ switch(k){
+ case 'ring':case 'crisis':
+  endRing();ringBus=audio.createGain();ringBus.connect(fxBus)
+  ;[554,831,698,1109,831,659].forEach((f,i)=>{let t=[0,.14,.29,.51,.76,.91][i];voice(f,f*.997,.45,t,.22,'sine',ringBus);voice(f*3.98,f*4,.105,t,.053,'sine',ringBus)})
+  playBlips(ringBus);break
+ case 'answer':play([[470,660,.12,0],[855,990,.23,.07]]);break
+ case 'decline':play([[470,340,.16,0],[310,170,.26,.11]],.18,'triangle');break
+ case 'oops':case 'roll':case 'boing':
+  voice(390,110,.68,0,.105,'sawtooth');voice(394,111,.7,0,.13,'triangle');play([[116,737,.14,.42],[737,154,.47,.55],[198,345,.18,.73]],.2);break
+ case 'cash':voice(3400,1100,.12,0,.23,'noise');play([[1280,1250,.16,0],[1670,1670,.45,.085],[2220,2220,.55,.145]],.15);break
+ case 'win':case 'slab':lastFloor=audio.currentTime;hit(.18);hit(.38,1.27);hit(.59);play([[370,370,.28,.21],[466,466,.3,.36],[659,659,.44,.52],[740,740,.54,.64]],.2,'triangle');break
+ case 'rank':{let t=audio.currentTime-lastFloor<1?.93:0;[523,659,784,1047,1319].forEach((f,i)=>voice(f,f,.38,t+i*.084,.135));break}
+ case 'dhol':case 'audit':hit(0,.84);hit(.15,.76);hit(.42,.65);voice(218,125,.82,.07,.104,'triangle');break
+ case 'chai':voice(4100,1650,.77,0,.21,'noise',fxBus,.13);play([[320,950,.35,.04],[640,1160,.2,.3],[435,280,.14,.45]],.105);break
+ case 'bark':for(let t of [0,.27]){voice(228,495,.095,t,.24,'triangle');voice(482,170,.21,t+.065,.22,'triangle');voice(1340,570,.21,t,.18,'noise')}break
+ case 'horn':for(let f of [306,382]){voice(f,f*.98,.49,0,.105,'triangle');voice(f,f*.96,.34,.36,.09,'triangle')}break
+ case 'metro':voice(370,1230,2.85,0,.31,'noise',airBus,1.22);voice(703,410,2.74,0,.07,'sine',airBus,1.24);for(let i=0;i<8;i++)voice(620,145,.14,.28+i*.25,.13,'noise',airBus);break
+ case 'thunder':voice(950,80,1.9,0,.48,'noise');voice(168,42,2.5,.12,.52,'noise');voice(95,40,1.68,.08,.23,'triangle');break
+ case 'thud':voice(159,48,.43,0,.42,'triangle');voice(880,125,.19,0,.17,'noise');voice(291,94,.27,.02,.16);break
+ }}
+function playBlips(bus){for(let [i,f] of [322,408,296,470].entries())voice(f,f*1.19,.15,1.1+i*.135,.1,'triangle',bus)}
+function fx(k){sfx(k)}
+function soundscape(t){
+ if(!audio)return
+ let live=mode==='play'&&on&&!document.hidden,water=live&&wet(),dust=live&&s.smog>s.time,now=audio.currentTime,tag=live?(water?'wet':dust?'dust':'dry'):'quiet'
+ if(tag!==weatherKey){weatherKey=tag;ambience.rain.gain.setTargetAtTime(water?.14:0,now,.19);ambience.wind.gain.setTargetAtTime(live?(dust?.25:.04):0,now,.25);if(water)nextStorm=now+.85}
+ if(!live)return
+ if(water&&now>=nextStorm){sfx('thunder');nextStorm=now+9+Math.random()*7}
+ if(dust)ambience.wind.f.value=370+126*Math.sin(now*1.6)
+ let train=Math.floor((t+4700)/20000)
+ if(train!==lastTrain){if(lastTrain>=0||Math.abs(((t*.0028+22)%56)-25)<10)sfx('metro');lastTrain=train}
+ if(now>lastHorn+16){lastHorn=now;sfx('horn')}
+ if(now>=nextMusic){nextMusic=now+.47;let f=[146.83,220,329.63,0,277.18,0,246.94,185,130.81,196,0,293.66,164.81,0,220,0][beat++%16]
+ if(f&&!s.event){voice(f,f,1.1,0,.21,'sine',musicBus,.04);voice(f*2,f*2,1.3,0,.07,'triangle',musicBus,.03)}}
+}
 
-const jobs=[['Kothi',1,62],['Luxury Stilt+4 Builder Floor',5,58],['Cyber-Hub Retail Plaza',6,69],['NH-48 Warehouse & Logistics Hub',2,84],['Gated Society Clubhouse',3,68],['High-Rise IT Glass Tower',12,83]]
+const jobs=[['Kothi',1,62],['Luxury Stilt+4 Builder Floor',5,58],['Neon District Retail Plaza',6,69],['NH-48 Warehouse & Logistics Hub',2,84],['Gated Society Clubhouse',3,68],['High-Rise IT Glass Tower',12,83]]
 
 const extra=[
 ['Dewatering line split','The excavation hose burst near the gate.','Hire a tanker','Borrow a hose','Wait for repairs',2,6,18],
@@ -69,20 +140,21 @@ const extra=[
 ['Site access blocked','A community event has closed the service lane.','Hire smaller vans','Request a shared gate','Wait for reopening',4,5,20],
 ['Payment certificate query','The lender needs itemised invoices.','Hire an accountant','Request more documentation time','Pause for reconciliation',3,6,16]]
 
-const inks=['#ffc042','#ae7655','#528381','#706b82'];const names=['Meera','Sameer','Imran','Kavita','Neha'],firms=['DGL Developers','DDG Infra','CyberBuild']
-const zones=[['Chai',-7,5],['Pooja',-3.4,4.9],['Reel',-.2,5.6],['Biscuit',3,5.2],['Inspect',6,3],['Gate',7,6],['Bank',11,-3],['Dealer',11,2],['Office',-6,-3],['Metro',-14,7],['DGL',5,-8.5],['Auto',10,9.8]]
+const inks=['#ffc042','#ae7655','#528381','#706b82'];const names=['Meera','Sameer','Imran','Kavita','Neha'],firms=['BrickNova Developers','DDG Infra','CyberBuild']
+const zones=[['Chai',-7,5],['Pooja',-3.4,4.9],['Reel',-.2,5.6],['Biscuit',3,5.2],['Inspect',6,3],['Gate',7,6],['Bank',11,-3],['Dealer',11,2],['Office',-6,-3],['Metro',-14,7],['BrickNova',5,-8.5],['Auto',10,9.8]]
 const travel=[[0,6.5],[-14,5.4],[10.1,3.5],[5,-7.2]],loot=[[9,11],[-15,1],[2,-8],[10,-5]]
 function interact(){if(s.event?.ring)return takeCall(true)
 let j=zones.findIndex(([n,x,z])=>Math.hypot(player.x-x,player.z-z)<2.4)
 if(j>=0)visit(j);else if(!s.plot&&!s.event)offer();else if(s.event)tip('Choose a reply below');else tab='walk';dirty=true}
-function minimap(){return '<div id=map>'+['Site 58','Metro','Auto • 70','DGL'].map((n,i)=>'<button data-a="trip'+i+'" style="left:'+ [49,14,80,62][i]+'%;top:'+ [61,61,49,18][i]+'%">'+n+'</button>').join('')+'<i style="left:'+clamp((player.x+19)*2.7,1,97)+'%;top:'+clamp((player.z+12)*4,1,92)+'%">●</i></div><div>Sector 58 • NH-48 Metro • Sector 70 Cyber Hub | Collectibles '+s.loot.length+'/4</div>'}
+function minimap(){return '<div id=map>'+['Site 58','NH-48','Market 70','BrickNova'].map((n,i)=>'<button data-a="trip'+i+'" style="left:'+ [49,14,80,62][i]+'%;top:'+ [61,61,49,18][i]+'%">'+n+'</button>').join('')+'<i style="left:'+clamp((player.x+19)*2.7,1,97)+'%;top:'+clamp((player.z+12)*4,1,92)+'%">●</i></div><div>Sector 58 • NH-48 Metro • Sector 70 Neon District | Collectibles '+s.loot.length+'/4</div>'}
 const day=()=>1+Math.floor(s.time/40),rep=()=>Math.round(s.t.reduce((a,b)=>a+b)/5),level=()=>1+s.b+Math.floor((Math.max(0,rep()-65)+Math.min(20,s.streak*4))/35),score=()=>s.b+Math.max(0,s.b-2)*8+Math.max(0,s.tall-1)*2+Math.max(0,s.floors-2)+Math.floor(Math.max(0,rep()-64)/5)+(s.firstKey?1:0),rank=()=>Math.max(1,99-score()),credit=()=>Math.min(900,400+s.t[3]*5),rate=()=>credit()>=750?5:credit()>=650?8:14,scaleCost=()=>1.7**Math.min(35,s.b),bankSize=()=>Math.round(30*scaleCost()),limit=()=>Math.round((50+s.t[3])*scaleCost()),debt=()=>s.loans.reduce((v,l)=>v+l.rest,0),emi=()=>s.plot?s.loans.reduce((v,l)=>v+Math.min(l.rest,l.due+l.late),0):0,active=()=>s.plot&&!s.benched?Math.min(helpers(),need()):0,bench=()=>s.plot?Math.max(0,helpers()-active()):0,technical=()=>s.plot?3*s.m+4*s.senior+s.raise:0,wages=()=>active()+bench()*.5+technical(),fixed=()=>s.plot?Math.ceil(2*scaleCost()):0,burn=()=>wages()+fixed()+emi(),land=()=>Math.round(19*scaleCost()),deposit=()=>Math.ceil(4*scaleCost()),helpers=()=>Math.max(0,s.h-(s.away>s.time?2:0)-(s.leave>s.time?Math.ceil(s.h*.4):0)),need=()=>s.f===0?3:s.f<3?6:10,short=()=>active()<need()||s.f>=3&&!s.senior,wet=()=>s.rain>s.time,pay=()=>Math.round((jobs[s.kind][2]+Math.max(0,land()-19)*1.45/s.n)*(s.jv?1.55:1)),left=t=>Math.max(0,Math.ceil(t-s.time))+'s',speed=()=>Math.min(1.5,(active()+s.m*2+s.senior*3)/(need()+2))/15*(s.boost>s.time?1.15:1)*(wet()&&s.pump<s.time?.63:1)*(s.t[2]<45?.8:1)
 function save(){if(!s||s.quick||mode==='over'||mode==='intro')return;try{localStorage.setItem(key,JSON.stringify(s));storageOK=true;lastSave=s.time}catch{storageOK=false}}
-function read(){try{let v=JSON.parse(localStorage.getItem(key));return v?.version===3&&v.player?v:null}catch{storageOK=false;return null}}
+function sanitizeSave(v){for(let field of ['news','tip','lastProject'])if(v[field])v[field]=v[field].replace(/D[G]L/g,'BrickNova').replace(/Cyber[- ]Hub/g,'Neon District');return v}
+function read(){try{let v=JSON.parse(localStorage.getItem(key));return v?.version===3&&v.player?sanitizeSave(v):null}catch{storageOK=false;return null}}
 function news(t){s.news=s.company+' • '+t;dirty=true}
-function cheer(t){celebrate=2.3;fxText=t;fx('win')}
+function cheer(t){celebrate=2.3;fxText=t;if(t.includes('Rank'))sfx('rank');else if(t.includes('badge'))sfx('cash')}
 function trust(i,n){s.t[i]=clamp(s.t[i]+n,0,100);if(n<0){s.exit={x:player.x,z:player.z,i,poach:false};sceneDirty=true}dirty=true}
-function start(old,quick=false){if(!audio&&window.AudioContext)audio=new AudioContext();audio?.resume()
+function start(old,quick=false){unlock();lastTrain=-1;nextMusic=0;lastHorn=audio?.currentTime||0
 s=old||{version:3,company:$('company')?.value.trim()||s?.company||'Gurgaon Infra Co.',time:0,c:90,b:0,floors:0,tall:0,streak:0,best:99,plot:0,kind:0,n:1,f:0,job:0,t:[65,58,73,56,59],h:3,m:1,senior:0,raise:0,stock:10,crew:7,rivals:[0,0,0],loans:[],miss:0,pending:[],a:3,r:2,water:2,diesel:3,budget:0,quality:100,cracks:0,offences:0,leave:0,away:0,rain:0,pump:0,smog:0,boost:0,hike:0,halt:0,freeze:0,notice:0,jeep:0,car:0,seal:0,party:0,truck:null,seen:{},cool:{},queue:[],event:null,next:29,loss:128,player:{x:1.25,z:6.42},dealer:{x:8,z:7},sector:65,offer:0,bid:0,files:0,news:'Neha plot ki file lekar aa rahi hai.',tip:'',tipUntil:0,history:[],lastPay:0,spent:0}
 s.quick=quick;s.loot??=[];if(s.event&&!s.event.duration&&!s.event.ring&&!s.event.answered&&!s.event.actor)s.event.actor={x:0,z:5};s.benched??=false;player=s.player;mode=old?'play':'sweep';cinema=old?3:0;sceneDirty=dirty=true;tab='';target=follow=null;keys.clear();angle=old?.6:-.26;zoom=1;near=-1;lastSave=s.time;$('home').hidden=true;$('hud').hidden=!old;save();ui()}
 let existing=read()
@@ -92,9 +164,9 @@ $('quick').onclick=()=>start(null,true);$('resume').onclick=()=>start(existing);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();save()}})
 function loan(bank){if(s.freeze>s.time)return tip('Account review • '+left(s.freeze));let n=bank?bankSize():Math.round(20*scaleCost()),v=n*(1+(bank?rate():20)/100)
 if(bank&&(credit()<575||debt()+v>limit()))return tip('Bank declined • check Credit Score or limit')
-s.loans.push({rest:v,due:v/5,late:0});s.c+=n;if(s.event)s.event.low=false;if(!bank)trust(3,-4);s.notice=s.time+14;sceneDirty=true;news(cash(n)+' credited • EMI '+cash(v/5)+' per active day');save()}
+sfx('thud');s.loans.push({rest:v,due:v/5,late:0});s.c+=n;if(s.event)s.event.low=false;if(!bank)trust(3,-4);s.notice=s.time+14;sceneDirty=true;news(cash(n)+' credited • EMI '+cash(v/5)+' per active day');save()}
 function spend(n){if(n>s.c+.00001){tip('Short by '+cash(n-s.c)+' • Bank dock');return false}s.c=Math.max(0,s.c-n);return true}
-function payroll(){if(!s.plot)return
+function payroll(){if(!s.plot)return;if(debt()>0)sfx('thud')
 let gap=Math.max(0,wages()+fixed()-s.c);s.c=Math.max(0,s.c-wages()-fixed());let missed=gap>0
 for(let l of s.loans){let due=Math.min(l.rest,l.due+l.late),p=Math.min(due,s.c);s.c-=p;l.rest-=p;l.late=due-p;if(l.late>.0001)missed=true}
 s.loans=s.loans.filter(l=>l.rest>.0001)
@@ -105,14 +177,11 @@ function over(){mode='over';try{if(!s.quick)localStorage.removeItem(key)}catch{}
 function tip(t){s.tip=t;s.tipUntil=s.time+5;dirty=true}
 function queue(id,front=false){if(s.event?.id===id||s.queue.includes(id))return;front?s.queue.unshift(id):s.queue.push(id)}
 function fresh(id){return s.time-(s.seen[id]??-999)>300}
-function sfx(type){
-if(!on||!audio)return
-let notes={ring:[[659,654,.24,0],[988,980,.18,.14],[740,734,.33,.33],[280,440,.09,.62],[460,288,.12,.76],[305,510,.14,.92]],dhol:[[147,48,.22,0],[195,72,.16,.16],[134,42,.32,.27]],bark:[[210,470,.07,0],[420,144,.12,.06],[280,455,.06,.31],[410,130,.13,.37]],chai:[[290,860,.32,0],[640,940,.08,.3]],boing:[[162,684,.13,0],[570,136,.31,.11]],roll:[[530,175,.21,0],[340,113,.15,.19],[215,90,.15,.35]]}[type]||[]
-for(let [start,end,d,at] of notes){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;o.type=type==='ring'&&at<.55?'sine':'triangle';o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.105,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d+.02)}}
-function caller(k){return k.startsWith('water')?['🚛','Tanker Bhai','Do ghante mein aa rahe hain!']:k==='delay'?['👩🏽','Neha • Client','Registry ki baat karni hai']:k==='poach'?['🧑🏽‍💼','DGL Rival','Double salary. Deal?']:k==='freeze'?['🏦','Bank','Account verification']:k==='toll'?['🚚','Sameer','Toll pe truck atka hai']:['👷🏽','Imran • Head Mistri','Site pe ek scene ho gaya!']}
+
+function caller(k){return k.startsWith('water')?['🚛','Tanker Bhai','Do ghante mein aa rahe hain!']:k==='delay'?['👩🏽','Neha • Client','Registry ki baat karni hai']:k==='poach'?['🧑🏽‍💼','BrickNova Rival','Double salary. Deal?']:k==='freeze'?['🏦','Bank','Account verification']:k==='toll'?['🚚','Sameer','Toll pe truck atka hai']:['👷🏽','Imran • Head Mistri','Site pe ek scene ho gaya!']}
 function takeCall(answer){let e=s.event;if(!e?.ring)return
-e.ring=false;e.answered=true;e.at=s.time;tab='';dirty=true
-if(answer){tone(660);save();return}
+endRing();sfx(answer?'answer':'decline');e.ring=false;e.answered=true;e.at=s.time;tab='';dirty=true
+if(answer){save();return}
 let d=eventData(),i=d.opts.findIndex(o=>!o.cost&&!o.line.includes('jugaad'))
 if(e.id==='poach')i=2
 if(e.id==='delay')i=0
@@ -121,17 +190,18 @@ if(e.id==='freeze')i=-1
 trust(e.id==='freeze'?3:d.who,-5);resolve(i);news('Call missed • '+caller(e.id)[1]+' ne khud faisla liya.');save()}
 function show(id,secs=0){s.event={id,at:s.time,duration:secs,roll:Math.random(),custom:false};s.seen[id]=s.time;tab='';s.tipUntil=0;dirty=sceneDirty=true
 let phone=id.startsWith('water')||['delay','poach','toll','power','strike','freeze'].includes(id)
-if(phone){Object.assign(s.event,{ring:true,timeout:s.time+12,duration:0,ringAt:s.time+2});sfx('ring');navigator.vibrate?.([90,60,90])}
+if(phone){Object.assign(s.event,{ring:true,timeout:s.time+12,duration:0,ringAt:s.time+2.4});sfx('ring');navigator.vibrate?.([90,60,90])}
 else if(!secs){s.event.actor={x:s.dealer?.x??clamp(player.x-4,-8,20),z:s.dealer?.z??player.z+1};s.dealer=null}
 if(id==='bablu'){s.helmet=s.time+6;sfx('roll')}
 else if(id==='reel')sfx('boing')
-else if(!phone)fx(['paan','reel','chai'].includes(id)?'oops':secs?'cash':'crisis');save()}
+else if(['notice','audit','seal','inspection','grap','stay'].includes(id))sfx('audit')
+else if(!phone){if(id==='paan'||id==='chai')sfx('oops');else if(['gift','smile'].includes(id))sfx('cash');else if(secs)tone(840,.22);else {sfx('crisis');s.event.chime=s.time+2.4}}save()}
 function offer(next=false){if(s.booking){next=false;s.offer=s.booking.kind}if(next)s.offer=1+s.offer%5;s.kind=s.offer;s.n=jobs[s.kind][1];s.titles??={};let file=s.b+'-'+s.offer;s.titles[file]??={read:false,result:['Tehsildar file mein mutation missing','Kisan ke pote ka active stay order','Purani objection resolved'][Math.floor(Math.random()*3)]};s.files=s.titles[file].read;s.dispute=s.titles[file].result;show('offer')}
 function balance(){return land()+deposit()-(s.booking?.paid||0)}
 function topup(){let n=Math.max(0,balance()-s.c);if(!n)return
 let v=n*(1+rate()/100)
 if(credit()<575||s.freeze>s.time||debt()+v>limit()){s.event.bankFail=true;return}
-s.c+=n;s.loans.push({rest:v,due:v/5,late:0});s.event.low=false;s.notice=s.time+10;sceneDirty=true;news('Shortfall financed • EMI '+cash(v/5)+' per active day')}
+s.c+=n;sfx('thud');s.loans.push({rest:v,due:v/5,late:0});s.event.low=false;s.notice=s.time+10;sceneDirty=true;news('Shortfall financed • EMI '+cash(v/5)+' per active day')}
 function accept(risk){let price=risk?Math.round(land()*.55):land()
 if(s.booking&&risk)return false
 if(!spend(price+deposit()-(s.booking?.paid||0)))return false
@@ -144,8 +214,8 @@ function payout(v){s.c+=v;fx('cash');news('Registry payment '+cash(v)+' credited
 function roundDone(){
 mode='round';$('hud').hidden=true;$('home').hidden=false
 $('home').innerHTML='<small>Quick Shift • complete</small><h2>Chabiyan mil gayi!</h2><p>'+esc(s.company)+' delivered the Kothi in '+Math.ceil(s.time)+'s.<br>Cash '+cash(s.c)+' · Escrow returned<br>Rating '+rep()+' · Rank #'+rank()+'</p><button class=gold id=again>Play Again</button><button id=menu>Career menu</button>'
-$('again').onclick=()=>start(null,true);$('menu').onclick=()=>location.reload();fx('win')}
-function finish(){s.job=0;s.f++;s.floors++;s.tall=Math.max(s.tall,s.f);let late=s.time>s.dead,v=Math.round(pay()*(late?(s.jv?.45:.72):1))-(s.biana||0);s.biana=0
+$('again').onclick=()=>start(null,true);$('menu').onclick=()=>location.reload();sfx('rank')}
+function finish(){endRing();sfx('slab');s.job=0;s.f++;s.floors++;s.tall=Math.max(s.tall,s.f);let late=s.time>s.dead,v=Math.round(pay()*(late?(s.jv?.45:.72):1))-(s.biana||0);s.biana=0
 trust(0,late?-7:3);sceneDirty=true
 if(s.delayed||s.t[0]<45){s.pending.push({at:s.time+80,v});news('OC/CC file pending • payment in two days.');s.delayed=false}else payout(v)
 if(s.floors===1)cheer('Pehli slab! 🪔')
@@ -181,16 +251,16 @@ opt('Chal chai peele, phir dekhna',good?'Imran bhi cup le aaya.':'Imran ghadi de
 if(offender)opt('Naya banda lao',good?'Imran ki pehchaan ka hai.':'Union waale paas hi baithe hain.',5,()=>{s.stain=false;trust(2,-2);if(good&&rep()>=60){s.disciplined=true;news('Raju ki jagah disciplined helper aaya.')}else queue('strike')})
 else opt('Imran, tu sambhal isko','Mistri ki baat shayad maan le.',0,()=>{s.stain=false;trust(2,good?2:-4);wait(5)})}
 else if(k==='poach'){
-fields('DGL • Gate pe Fortuner','“Jaunpur ke Imran ko double salary de rahe hain. Bhej do?”',2)
+fields('BrickNova • Gate pe Fortuner','“Jaunpur ke Imran ko double salary de rahe hain. Bhej do?”',2)
 opt('Salary match karo','Agla payroll bhaari hoga.',0,()=>{s.raise+=3;trust(2,5)})
 opt('Imran, ab tum site lead','Izzat aur zimmedari, dono.',5,()=>{trust(2,good?8:2);s.senior=1})
-opt('Jaane do','Baaki crew bhi dekh raha hai.',0,()=>{trust(2,-9);if(s.senior)s.senior=0;else s.m=Math.max(0,s.m-1);s.exit={x:3,z:4.6,i:2,poach:true,stage:0};news('Imran gate se DGL ki site par ja raha hai!')})}
+opt('Jaane do','Baaki crew bhi dekh raha hai.',0,()=>{trust(2,-9);if(s.senior)s.senior=0;else s.m=Math.max(0,s.m-1);s.exit={x:3,z:4.6,i:2,poach:true,stage:0};news('Imran gate se BrickNova ki site par ja raha hai!')})}
 else if(k==='toll'){
 fields('Kherki Daula • Truck atka','“Sir, chhutta nahi hai. Truck ke peeche poora Gurgaon hai.”',1)
 opt('Toll waale se baat karao','E-slip mil jaaye toh raasta khule.',0,()=>s.truck.at=s.time+(roll<s.t[1]/100?4:20))
 if(!s.truck)return {title,msg:'Truck already delivered',who,opts:[{line:'Theek hai',hint:'',cost:0,fn:()=>{}}]}
 opt('Tow truck bulao','Kharcha hoga, kaam jaldi.',6,()=>s.truck.at=s.time+3)
-opt('DGL ki crane maango','Double rate, taana free.',12,()=>{s.truck.at=s.time;s.car=s.time+12;news('DGL: Crane bhi hamari, naam bhi hamara?')})}
+opt('BrickNova ki crane maango','Double rate, taana free.',12,()=>{s.truck.at=s.time;s.car=s.time+12;news('BrickNova: Crane bhi hamari, naam bhi hamara?')})}
 else if(k.startsWith('water')){
 fields('Tanker ka scene',['“Do ghante mein aaunga.” Kal bhi yahi bola tha.','Sector ka tanker society le gayi. Curing ruk gayi.','Pipe phat gaya. Tanker waale ne phone silent kar diya.','Queue mein token gum. Paani kiski baari?'][+k.slice(-1)],1)
 opt('Private tanker bulao','Driver premium maang raha hai.',5,()=>{s.water=4;s.waterStop=false})
@@ -219,7 +289,7 @@ opt('Discount pe nayi date','Margin chhota, rishta baaki.',8,()=>{s.dead=s.time+
 opt('Site walk pe bulao','Adhoori deewar sab bata degi.',0,()=>{if(s.f&&s.t[0]>45)s.dead=s.time+45;else cancelProject()})
 opt('File band karo','Deposit bhi gaya.',0,cancelProject)}
 else if(k==='jv'){
-fields('Cyber Hub • Joint venture','Higher payout, tight deadline. Partner bol raha hai “Kal se pakka!”',0)
+fields('Neon District • Joint venture','Higher payout, tight deadline. Partner bol raha hai “Kal se pakka!”',0)
 opt('Deal pakki','Tez build, badi payment.',8,()=>{s.jv=true;s.dead=s.time+18*(s.n-s.f);fast(30)})
 opt('Apni company ka naam rakho','Solo contract jaari.',0,()=>trust(0,2))}
 else if(k==='delay'){
@@ -247,7 +317,7 @@ fields(...data);return {title,msg,opts,who}}
 if(level()>=3&&k.startsWith('local')){opts.pop();opt('Apna jugaad batao','Budget aur waqt ka sauda.',0,()=>{sfx('dhol');e.custom=true;return 'keep'})}
 return {title,msg,opts,who}}
 function cancelProject(){trust(0,-8);leaveSite();news('Contract cancel. Neha nayi file dhoondh rahi hai.')}
-function resolve(i){let e=s.event;if(!e)return;let o=eventData().opts[i]
+function resolve(i){let e=s.event;if(!e)return;endRing();let o=eventData().opts[i]
 if(o){if(o.cost>s.c+.000001){e.low=true;e.required=o.cost;dirty=true;return}
 if(e.id!=='offer')spend(o.cost)
 let v=o.fn();if(v==='keep'){dirty=true;save();return}}
@@ -296,7 +366,8 @@ function benchClock(){if(!bench()){s.releaseAt=0;return}if(!s.releaseAt)s.releas
 function tick(dt){
 let d=day(),wasWet=wet();s.time+=dt
 if(s.booking&&s.booking.until<=s.time){s.c+=s.booking.paid;s.booking=null;news('Booking expired • ₹10,000 returned.');dirty=true;save()}
-if(s.event?.ring){if(s.time>=s.event.timeout)takeCall(false);else if(s.time>=s.event.ringAt){s.event.ringAt=s.time+2;sfx('ring');navigator.vibrate?.(90)}}
+if(s.event?.ring){if(s.time>=s.event.timeout)takeCall(false);else if(s.time>=s.event.ringAt){s.event.ringAt=s.time+2.4;sfx('ring');navigator.vibrate?.(90)}}
+if(s.event?.chime&&s.time>=s.event.chime){sfx('crisis');s.event.chime=s.time+2.4}
 if(s.event?.duration&&s.time>=s.event.at+s.event.duration)resolve(-1)
 if(day()!==d){payroll();if(mode==='over')return;calendar();save()}benchClock()
 if(s.time-lastSave>4)save()
@@ -329,14 +400,14 @@ if(!s.diesel){s.powerStop=true;if(fresh('power'))queue('power');else{s.powerStop
 if(!s.ritual)queue('ritual',true);nextEvent();sceneDirty=true}
 function crack(){s.cracks++;s.audit=s.time+9;news('HRERA notice • crack mila! Walk → Inspect before audit.');queue('notice');sceneDirty=true}
 function deliverOrder(cheap){if(s.truck)return tip('Truck raaste mein hai.');if(!s.stock)return tip('Market sold out • next day.');if(!spend(cheap?13:s.hike>s.time?26:20))return
-s.stock--;s.truck={cheap,start:s.time,at:s.time+3}
+s.stock--;sfx('horn');s.truck={cheap,start:s.time,at:s.time+3}
 if(fresh('toll')&&(wet()||cheap||s.f>=1)){s.truck.at=s.time+999999;queue('toll',true);nextEvent()}
 sceneDirty=true;tab=''}
 function visit(i){if((s.cool[i]||0)>s.time)return tip('Wapas aao • '+left(s.cool[i]))
 if(i===7){if(!s.plot&&!s.event)offer();else tip('Current contract active.');return}
 if(i===8){tab='crew';return}
 if(i===9||i===11){tab='map';return}
-if(i===10){s.car=s.time+10;sceneDirty=true;tip('DGL: Imran ji, ride chahiye?');return}
+if(i===10){s.car=s.time+10;sceneDirty=true;tip('BrickNova: Imran ji, ride chahiye?');return}
 if(i===5||i===6){tab=i===5?'market':'bank';return}
 let msg=''
 if(i===0){sfx('chai');if(!wet()&&!spend(.5))return;trust(2,wet()?6:3);msg=wet()?'Baarish ki chai free!':'Tapri pe sabka mood set.'}
@@ -349,7 +420,7 @@ function walk(p,x,z,v){let d=Math.hypot(x-p.x,z-p.z);if(d<=v){p.x=x;p.z=z;return
 function move(dt){
 if(s.event?.actor)walk(s.event.actor,player.x-1.6,player.z-1.6,4*dt)
 if(s.dealer&&!s.event&&!s.plot&& !walk(s.dealer,player.x+1,player.z,3.7*dt)){queue('offer',true);sceneDirty=true}
-if(s.exit){let p=s.exit,w=p.poach?[[6,5],[6,-6.9],[6,-10]]:[[7,6]],to=w[p.stage||0];if(!walk(p,...to,3*dt)){p.stage=(p.stage||0)+1;if(p.stage>=w.length){if(p.poach){s.rivals[0]++;news('Imran joined DGL. Replacement Site Office mein hai.')}s.exit=null;sceneDirty=true}}}
+if(s.exit){let p=s.exit,w=p.poach?[[6,5],[6,-6.9],[6,-10]]:[[7,6]],to=w[p.stage||0];if(!walk(p,...to,3*dt)){p.stage=(p.stage||0)+1;if(p.stage>=w.length){if(p.poach){s.rivals[0]++;news('Imran joined BrickNova. Replacement Site Office mein hai.')}s.exit=null;sceneDirty=true}}}
 let k=(a,b)=>+(keys.has(a)||keys.has(b)),x=k('d','arrowright')-k('a','arrowleft')+joy[0],z=k('s','arrowdown')-k('w','arrowup')+joy[1],q=Math.sin(angle),c=Math.cos(angle)
 inMotion=false
 if(x||z){target=null;inMotion=walk(player,player.x+x*c+z*q,player.z-x*q+z*c,dt*6)}
@@ -381,7 +452,7 @@ else if(id==='deal'){if(!s.plot&&!s.event)offer();else if(s.b&&s.event?.id==='of
 else if(id==='next'){if(!s.event){let end=day()*40;while(mode==='play'&&!s.event&&s.time<end)tick(Math.min(.2,end-s.time))}}
 else if(id==='build')build()
 else if(id==='bankLoan'||id==='marketLoan')loan(id==='bankLoan')
-else if(id==='repay'){let n=Math.min(10,s.c,debt());s.c-=n;for(let l of s.loans){let v=Math.min(n,l.rest);l.rest-=v;n-=v}if(!debt())s.miss=0}
+else if(id==='repay'){let n=Math.min(10,s.c,debt());if(n>0)sfx('thud');s.c-=n;for(let l of s.loans){let v=Math.min(n,l.rest);l.rest-=v;n-=v}if(!debt())s.miss=0}
 else if(id==='hire'||id==='senior'||id==='mistri'){if(!s.crew)tip('Kal naye workers aayenge.');else if(spend(id==='hire'?3:id==='senior'?9:6)){s.crew--;if(id==='hire')s.h++;else if(id==='senior')s.senior++;else s.m++;sceneDirty=true}}
 else if(id==='regular'||id==='cheap')deliverOrder(id==='cheap')
 else if(id==='net'&&!s.nets&&spend(8)){s.nets=true;sceneDirty=true}
@@ -392,7 +463,7 @@ else tab=tab===id?'':id
 dirty=true;save();ui()}
 document.onclick=e=>{let b=e.target.closest('[data-a]');if(b)action(b.dataset.a)}
 function pause(){if(mode==='play'){mode='pause';save()}else if(mode==='pause')mode='play';$('pause').textContent=mode==='pause'?'▶':'Ⅱ';keys.clear()}
-$('pause').onclick=pause;$('sound').onclick=()=>{on=!on;$('sound').textContent=on?'Sound on':'Muted';tone()}
+$('pause').onclick=pause;$('sound').onclick=()=>mix(!on)
 onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(mode==='play'&&['KeyE','KeyM','Tab','Equal','NumpadAdd','Minus','NumpadSubtract'].includes(e.code)){e.preventDefault();if(e.repeat)return
 if(e.code==='KeyE')interact();else if(e.code==='KeyM'||e.code==='Tab')action('map');else zoom=clamp(zoom*(e.key==='-'?.86:1.16),.55,1.85);return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)pause()}else keys.add(e.key.toLowerCase())}
 onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>keys.clear()
@@ -404,7 +475,7 @@ function line(a,b){return '<div class=line><span>'+a+'</span><strong>'+b+'</stro
 function nearby(){let t='';for(let i=Math.max(1,rank()-2);i<=Math.min(100,rank()+2);i++){
 let n=i>rank()?i-1:i,name=({1:firms[0],2:firms[1],5:firms[2]})[n]||['Chai Pe','Bindaas','Sohna','Neem','Gali No. 9','Gol Gappa','Aravalli','Sector 56','Udaan','Desi','Pakka'][n%11]+' '+['Homes','Works','Infra','Build','Heights','Estates','Projects','Habitat','Realty','Spaces'][n%10]
 t+='<div class="'+(i===rank()?'mine':'')+'">#'+i+' '+(i===rank()?'You':name)+'</div>'}
-return '<small>Gurgaon / Top 100</small><h2>#'+rank()+' · Score '+score()+'</h2>'+t+'<hr>'+ (s.car>s.time?'DGL: “Gate kholo, Imran lene aaye hain!”':'DGL • '+s.rivals[0]+' slabs · “Lift chahiye?”')}
+return '<small>Gurgaon / Top 100</small><h2>#'+rank()+' · Score '+score()+'</h2>'+t+'<hr>'+ (s.car>s.time?'BrickNova: “Gate kholo, Imran lene aaye hain!”':'BrickNova • '+s.rivals[0]+' slabs · “Lift chahiye?”')}
 function ui(){
 if(!s||mode==='over'||mode==='round')return
 let early=!s.plot&&!s.b&&!!s.dealer&&!s.booking,lv=level(),busy=blocked(),mobile=innerWidth<=850||innerHeight<=570
@@ -548,7 +619,15 @@ truckBits=[];let truckFirst=boxes.length;if(s?.truck||s?.parked>s?.time){box(4,.
 for(let i=truckFirst;i<boxes.length;i++)truckBits.push({i,x:boxes[i].x})
 box(-6.45,1.1,-3.75,2.65,2.2,1.6,'#747d76');box(-6.45,2.35,-3.75,3,.25,1.95,'#ad6238')
 board(-6.45,2.84,-3,3,'SITE 58',dark)
-board(12,2.18,2,3,'DEALER','#663952');board(13.4,4.2,0,6,'CYBER HUB 70',dark);board(-14.2,2.4,7,3,'METRO','#106988')
+// Sector 70 arcade: exposed post-and-beam construction over the retail row.
+for(let y of [3.12,5.3]){
+ for(let x of [12,14.2,16.2])for(let z of [3.1,5.4,8.5])box(x,y+.96,z,.21,2,.21,'#d6c5aa')
+ box(14.1,y,5.8,5.25,.22,6.4,'#8b9296')
+ for(let z of [3.1,5.4,8.5])box(14.1,y+1.98,z,4.64,.19,.19,'#a5b1b5')
+}
+for(let i=0;i<7;i++)box(11.49,3.2+.54*i,6,.08,.055,5.8,'#bd8341')
+board(14,7.85,7,5.3,'DDG INFRA','#365e66');board(14,7.85,3,5.4,'CYBERBUILD','#4b456e')
+board(12,2.18,2,3,'DEALER','#663952');board(13.4,4.5,-.5,7,'NEON DISTRICT 70',dark);board(-14.2,2.4,7,3,'METRO','#106988')
 box(10,.55,10,1.6,1,2,'#277450');box(10,1.43,10,1.52,.78,1.7,yellow)
 tail=boxes.length;box(2.32,.54,5.5,.62,.14,.17,'#995a32')
 helmet=boxes.length;box(0,-60,5,.67,.36,.54,yellow)
@@ -556,7 +635,7 @@ function board(x,y,z,w,title,col){box(x,y-.7,z,.1,1.5,.11,dark);box(x,y,z,w,.85,
 let rh=h+3
 box(6,rh/2,-11,.46,rh,.46,'#8c3a2d');box(4,rh,-11,11,.42,.5,'#b34f37')
 for(let i=0;i<rh;i++)box(6,i,-11,.7,.13,.7,'#d98451')
-board(5,3.4,-8.8,6.1,'DGL DEVELOPERS','#903d2d')
+board(5,3.4,-8.8,7.5,'BRICKNOVA DEVELOPERS','#903d2d')
 for(let i=0;i<3;i++){let x=[-7.6,11,7.5][i],z=[4.5,-3,5.8][i]
 box(x,.54,z,2,1,.85,'#735943');box(x,2.36,z,2.42,.18,1.52,['#a54327','#436271','#7a8784'][i]);for(let n of [-.88,.88])box(x+n,1.55,z,.09,1.66,.1,dark)
 board(x,2.8,z,2.55,['CHAI','BANK','GATE'][i],['#963919','#1b4b54','#516565'][i])}
@@ -570,7 +649,7 @@ for(let j=0;j<4;j++)box(-5.55+j*.26,1.1,-4.6,.24,1.86,2,'#27657e')
 if(s){
 if(s.nets)box(-4.62,(top+2)/2,0,.04,top+2,6.7,'#307664')
 if(wet()){box(.3,3.48,4.35,7,.1,1.55,'#126488');for(let i of [-3,3])box(i,1.72,4.6,.09,3.4,.1,dark)}
-if(s.waterStop||s.water>=3){box(-5,.58,8.7,4,.65,1.5,dark);box(-6.55,1.38,8.7,1.2,1.3,1.52,'#29748a');for(let i=-2;i<=2;i++)box(-4.47,1.45+i*.31,8.7,2.78,.33,1.61-.24*Math.abs(i),'#72adb6')}
+if(s.waterStop||s.water>=2){box(-5,.58,8.7,4,.65,1.5,dark);box(-6.55,1.38,8.7,1.2,1.3,1.52,'#29748a');for(let i=-2;i<=2;i++)box(-4.47,1.45+i*.31,8.7,2.78,.33,1.61-.24*Math.abs(i),'#72adb6')}
 if(s.jeep>s.time||s.car>s.time){let x=s.car>s.time?2:-1;box(x,.73,8.7,3.4,.89,1.56,white);box(x+.3,1.4,8.7,2.16,.56,1.49,dark);box(x+.3,1.73,8.7,2.25,.11,1.52,white);for(let n of [-1,1])box(x+n,.53,8.7,.69,.72,1.8,'#20252c')}
 if(s.notice>s.time)board(11,1.56,-2.35,2.55,'NOTICE','#af472b')
 if(s.seal>s.time)board(0,1.36,6.8,4,'SITE SEALED','#a42e1e')
@@ -581,6 +660,7 @@ if(s.party>s.time){actor({x:-1.7,z:5},'#ba6357',white);actor({x:-.44,z:5},'#4293
 actor(player,'#006caa','#ffd02f')}
 for(let j=0;j<(s?Math.min(50,helpers()+s.m+s.senior):3);j++){actor({x:0,z:4,helper:j},s&&wet()?'#f4b124':j%2?'#c86a38':'#8b4932',white)}
 sceneDirty=false
+if(!renderer){for(let i=0;i<65;i++){let b=boxes[i];if(i<2||b.h<.5&&b.y<.3)b.ground=-200+i}markMotion()}
 if(renderer){if(!mesh||mesh.instanceMatrix.count<boxes.length){if(mesh){world.remove(mesh);mesh.dispose()}mesh=new T.InstancedMesh(geo,mat,Math.max(2048,boxes.length+128));mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;world.add(mesh)}
 mesh.count=boxes.length;boxes.forEach((b,i)=>{matrix(b,i);mesh.setColorAt(i,new T.Color(b.color))});mesh.instanceColor.needsUpdate=true}}
 function matrix(b,i){mesh.setMatrixAt(i,(transform??=new T.Matrix4()).makeScale(b.w,b.h,b.d).setPosition(b.x,b.y,b.z))}
@@ -588,8 +668,8 @@ let geo,mat,transform,tail,truckBits=[],helmet
 function init(){let canvas=$('view');T=window.THREE
 if(T&&(canvas.getContext('webgl2')||canvas.getContext('webgl')))try{renderer=new T.WebGLRenderer({canvas,antialias:false});world=new T.Scene();world.fog=new T.FogExp2(0xc2baa5,.013);cam=new T.OrthographicCamera();light=new T.DirectionalLight(0xffedce,2.2);light.position.set(8,20,9);world.add(light,new T.HemisphereLight(0xfaffff,0xe4bb91,1.9));geo=new T.BoxGeometry();mat=new T.MeshPhongMaterial({shininess:22,specular:0x243543})}catch(e){renderer=null}
 if(!renderer){if(!canvas.getContext('2d')){let alt=canvas.cloneNode();for(let k of ['onpointerdown','onpointermove','onpointerup','onpointercancel','onwheel'])alt[k]=canvas[k];canvas.replaceWith(alt);canvas=alt}ctx=canvas.getContext('2d')}resize();requestAnimationFrame(loop)}
-function resize(){W=innerWidth;H=innerHeight;let ratio=high?Math.min(devicePixelRatio,1.5):Math.min(1,1250/W);if(renderer){renderer.setPixelRatio(ratio);renderer.setSize(W,H,false)}else{$('view').width=W*ratio;$('view').height=H*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)}
-$('rain').width=W;$('rain').height=H}
+function resize(){W=innerWidth;H=innerHeight;let ratio=high?Math.min(devicePixelRatio,1.5):Math.min(1,(renderer?1250:960)/W);if(renderer){renderer.setPixelRatio(ratio);renderer.setSize(W,H,false)}else{$('view').width=W*ratio;$('view').height=H*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)}
+$('rain').hidden=!renderer;$('rain').width=W;$('rain').height=H}
 onresize=()=>{if(renderer||ctx)resize()}
 $('quality').onclick=()=>{high=!high;$('quality').textContent=high?'High':'Low';resize()}
 $('quality').textContent=high?'High':'Low'
@@ -602,6 +682,58 @@ let hit=labels.find(l=>Math.abs(l.x-e.clientX)<l.w&&Math.abs(l.y-e.clientY)<19)
 if(hit!=null)return action('go'+hit.id)
 target={x:clamp(c*u+q*v,-16,18),z:clamp(-q*u+c*v,-9,14)};tab=''}
 $('view').onwheel=e=>zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.55,1.85)
+// Keep fixed geometry in depth slices. Rebuild them only after camera movement stops.
+let layers=[],liveBoxes=[],paintList=[],viewKey='',steady=0,revision=0,cacheActive=false
+const byDepth=(a,b)=>a.depth-b.depth
+function markMotion(){
+ revision++;liveBoxes.length=0
+ function mark(i){let b=boxes[i];if(b&&!b.live){b.live=true;liveBoxes.push(b)}}
+ for(let group of [jib,rail,vehicles,truckBits,demoBits])for(let p of group)mark(p.i)
+ for(let person of people)for(let p of person.bits)mark(p.i)
+ mark(tail);mark(helmet)
+}
+function cityCanvas(C,S,E,F){
+ const px=C*scale,pz=-S*scale,py=-F*scale,ry=S*E*scale,rz=C*E*scale
+ const shade=(color,v)=>{let n=parseInt(color.slice(1),16),a=1-v;return 'rgb('+Math.round((n>>16)*a+8*v)+','+Math.round((n>>8&255)*a+36*v)+','+Math.round((n&255)*a+55*v)+')'}
+ function quad(c,x,y,ax,ay,bx,by,col){
+ c.beginPath();c.moveTo(x,y);c.lineTo(x+ax,y+ay);c.lineTo(x+ax+bx,y+ay+by);c.lineTo(x+bx,y+by);c.closePath();c.fillStyle=col;c.fill()
+ }
+ function project(b){
+ b.u=cx+px*b.x+pz*b.z;b.v=cy+ry*b.x+rz*b.z+py*b.y
+ b.depth=b.ground??(S*b.x+C*b.z+b.y*E/F)
+ return b.y>-40&&Math.abs(b.u-W/2)<W/2+(Math.abs(px*b.w)+Math.abs(pz*b.d))*.5+2&&Math.abs(b.v-H/2)<H/2+(Math.abs(ry*b.w)+Math.abs(rz*b.d)-py*b.h)*.5+2
+ }
+ function paint(c,b){
+ if(b.shadeKey!==b.color){b.shadeKey=b.color;b.xcol=shade(b.color,.333);b.zcol=shade(b.color,.137)}
+ let ax=px*b.w,ay=ry*b.w,bx=pz*b.d,by=rz*b.d,dy=-py*b.h,x=b.u-(ax+bx)*.5,y=b.v-(ay+by+dy)*.5
+ if(dy>.25){quad(c,x+(S>0?ax:0),y+(S>0?ay:0),0,dy,bx,by,b.xcol)
+ quad(c,x+(C>0?bx:0),y+(C>0?by:0),0,dy,ax,ay,b.zcol)}
+ quad(c,x,y,ax,ay,bx,by,b.color)
+ }
+ let state=[revision,Math.round(angle*2500),Math.round(scale*40),Math.round(cx*3),Math.round(cy*3),W,H,$('view').width].join(',')
+ if(viewKey!==state){viewKey=state;steady=0;cacheActive=false}
+ if(++steady===4){
+ let rows=boxes.filter(b=>!b.live&&project(b)).sort(byDepth),j=0,ix=0
+ for(let d of [-30,-7,0,4,8,14,Infinity]){
+ let l=layers[ix]??(layers[ix]={canvas:document.createElement('canvas')});l.depth=d
+ let w=$('view').width,h=$('view').height
+ if(l.canvas.width!==w||l.canvas.height!==h){l.canvas.width=w;l.canvas.height=h}
+ let c=l.canvas.getContext('2d');c.setTransform(w/W,0,0,h/H,0,0);c.clearRect(0,0,W,H);l.used=false
+ while(j<rows.length&&rows[j].depth<=d){paint(c,rows[j++]);l.used=true}
+ ix++
+ }
+ cacheActive=true
+ }
+ paintList.length=0
+ for(let b of cacheActive?liveBoxes:boxes)if(project(b))paintList.push(b)
+ paintList.sort(byDepth)
+ if(!cacheActive){for(let b of paintList)paint(ctx,b);return}
+ let i=0
+ for(let l of layers){
+ while(i<paintList.length&&paintList[i].depth<l.depth)paint(ctx,paintList[i++])
+ if(l.used){ctx.save();ctx.resetTransform();ctx.drawImage(l.canvas,0,0);ctx.restore()}
+ }
+}
 function draw(t){
 if(sceneDirty)city()
 if(s?.event?.actor&&drag==null&&s.time-s.event.at<1.6)angle+=(.22-angle)*.06
@@ -633,17 +765,13 @@ for(let {b,x,z,leg,i} of bits){b.x=p.x+x;b.z=p.z+z+stride*leg;if(renderer)matrix
 for(let {b,i,slat,top} of demoBits){if(slat===-1){b.h=Math.max(.03,s.job*1.68);b.y=top+b.h/2}else{b.d=clamp((s.job*11-slat)*3.35,.01,6.7);b.z=-3.35+b.d/2}if(renderer)matrix(b,i)}
 for(let {b,i,j,dir,z} of vehicles){b.z=((t*(.003+j%3*.0007)+j*7.3)%35-17.5)*dir+z;if(renderer)matrix(b,i)}
 for(let {b,i,z} of rail){b.z=((t*.0028+22)%56)-19+z;if(b.orig==null)b.orig=b.y;b.y=Math.abs(b.z)>18?-80:b.orig;if(renderer)matrix(b,i)}
-for(let {b,i,x} of glints){let color=['#285473','#387b97','#5097ac','#83bbcc'][Math.floor(1.99+1.98*Math.cos(angle*2+x*.26+t*.00012))];if(color!==b.color){b.color=color;if(renderer){mesh.setColorAt(i,new T.Color(color));mesh.instanceColor.needsUpdate=true}}}
+for(let {b,i,x} of glints){let color=['#285473','#387b97','#5097ac','#83bbcc'][Math.floor(1.99+1.98*Math.cos(angle*2+x*.26+t*.00012))];if(color!==b.color){if(!renderer)revision++;b.color=color;if(renderer){mesh.setColorAt(i,new T.Color(color));mesh.instanceColor.needsUpdate=true}}}
 if(renderer){mesh.instanceMatrix.needsUpdate=true;cam.left=-cx/scale;cam.right=(W-cx)/scale;cam.top=cy/scale;cam.bottom=(cy-H)/scale;cam.position.set(32*S*F,32*E,32*C*F);world.fog.density=haze?.026:raining?.016:.011;cam.lookAt(0,0,0);cam.updateProjectionMatrix();renderer.setClearColor(skyColor);light.intensity=raining?.45:2.15-dusk;light.position.x=8-16*dusk;renderer.render(world,cam)}
 else{
 let c=ctx;c.fillStyle=skyColor;c.fillRect(0,0,W,H)
-function path(a,color,shade){c.beginPath();for(let [x,y,z] of a)c.lineTo(cx+scale*(C*x-S*z),cy+scale*(E*(S*x+C*z)-F*y));c.closePath();c.fillStyle=color;c.fill();if(shade){c.fillStyle=shade;c.fill()}}
-for(let i=0;i<boxes.length;i++){let b=boxes[i];b.depth=i<65&&b.h<.5&&b.y<.3||i<2?-200+i:b.x*S+b.z*C+b.y*E/F}
-let sorted=boxes.filter(b=>b.y>-45&&Math.abs(cx+scale*(C*b.x-S*b.z)-W/2)<W/2+scale*(b.w+b.d)).sort((a,b)=>a.depth-b.depth)
-for(let b of sorted){let x=b.x-b.w/2,X=x+b.w,y=b.y-b.h/2,Y=y+b.h,z=b.z-b.d/2,Z=z+b.d,u=S>0?X:x,v=C>0?Z:z
-path([[u,y,z],[u,Y,z],[u,Y,Z],[u,y,Z]],b.color,'#08243755');path([[x,y,v],[X,y,v],[X,Y,v],[x,Y,v]],b.color,'#08243723');path([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],b.color,null)}
+cityCanvas(C,S,E,F)
 if(raining||dusk){c.fillStyle=raining?'#18345944':'rgba(240,105,25,'+dusk*.22+')';c.fillRect(0,0,W,H)}}
-let r=$('rain').getContext('2d');r.clearRect(0,0,W,H)
+let r=renderer?$('rain').getContext('2d'):ctx;if(renderer)r.clearRect(0,0,W,H)
 if(haze){let g=r.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dbbd87cc');g.addColorStop(1,'#dcc39422');r.fillStyle=g;r.fillRect(0,0,W,H)}if(raining){r.strokeStyle='#ffffff88';r.beginPath();for(let i=0;i<(high?850:300);i++){let x=i*197%W,y=(i*311+t*.72)%H;r.moveTo(x,y);r.lineTo(x-6,y+16)}r.stroke()}
 
 let fog=r.createLinearGradient(0,0,0,H*.56);fog.addColorStop(0,'#e0d2ba88');fog.addColorStop(1,'#e2d4c000');r.fillStyle=fog;r.fillRect(0,0,W,H*.56)
@@ -655,7 +783,7 @@ r.save();r.translate(x,y);r.transform(1,E*S*.6,0,1,0,0);r.fillStyle=b.col;r.fill
 let id={CHAI:0,GATE:5,BANK:6,DEALER:7,'SITE 58':8,METRO:9}[b.title];if(id!=null)labels.push({x,y,w:w/2,id})}
 for(let i=0;i<5;i++){let p=(i*.2+t*.0006)%1,[x,y]=point(-7+.25*Math.sin(i+p*4),5,1.4+p*1.4);r.strokeStyle='rgba(255,255,255,'+(1-p)+')';r.lineWidth=2;r.beginPath();r.arc(x,y,2+4*p,0,5);r.stroke()}
 if(!s)return
-r.save();r.strokeStyle='#f9c963b0';r.lineWidth=2;r.shadowColor='#ffcb59';r.shadowBlur=10;r.beginPath();for(let [x,z] of [[-8,7],[8,7],[8,-7],[-8,-7],[-8,7]])r.lineTo(...point(x,z,.18));r.stroke();r.restore()
+r.save();r.strokeStyle='#f9c963b0';r.lineWidth=2;r.shadowColor='#ffcb59';r.shadowBlur=renderer?10:0;r.beginPath();for(let [x,z] of [[-8,7],[8,7],[8,-7],[-8,-7],[-8,7]])r.lineTo(...point(x,z,.18));r.stroke();r.restore()
 let [px,py]=point(player.x,player.z,.22);r.beginPath();r.ellipse(px,py,scale*.87,scale*.39,0,0,7);r.strokeStyle='#ffe064';r.stroke()
 word(player.x,player.z,3.56,'▼',16,'#f7a918')
 if(s.exit)word(s.exit.x,s.exit.z,3.6,'😠',24,white)
@@ -669,7 +797,7 @@ if(k==='reel'&&s.event.actor)word(s.event.actor.x+.6,s.event.actor.z,2.2,'📱',
 if(s.event?.actor){let n=s.event.actor;word(n.x,n.z,3.7,'❗',22,yellow);if(k==='paan'||k==='reel')word(n.x,n.z,4.4,k==='paan'?'Bhaiya, wall pe laal design!':'Reel ka time!',14,'#481f19')}
 else if(s.event&&s.event.id!=='offer'){let p=people.find(a=>a.p.helper===2)?.p||player;word(p.x,p.z,3.55,'❗',20,yellow)}
 if(s.cracks)word(1.4,3,1.5,'⚡',21,'#ff5935')
-if(s.exit?.poach)word(s.exit.x,s.exit.z,4.4,'Imran → DGL',13,'#311c11')
+if(s.exit?.poach)word(s.exit.x,s.exit.z,4.4,'Imran → BrickNova',13,'#311c11')
 if(s.party>s.time)word(-1,5,5,'🔑 🪔',24,yellow)
 if(day()%16===8)word(0,-5,8+.6*Math.sin(t*.003),'🪁',32,yellow)
 if(day()%16===4||celebrate>0)for(let i=0;i<65;i++){r.fillStyle=['#d34180','#ffb729','#59d8bd','#be68dd'][i%4];r.fillRect((i*173)%W,(i*131+t*.18)%H,5,7)}
@@ -680,11 +808,12 @@ if(mode==='play'){move(dt);tick(dt);if(celebrate>0)celebrate-=dt;$('reward').hid
 let nextFrame=[wet(),s.notice>s.time,s.parked>s.time,s.party>s.time,s.jeep>s.time,s.car>s.time,s.seal>s.time].join()
 if(nextFrame!==idleFrame){sceneDirty=true;idleFrame=nextFrame}
 if(dirty||t-lastUI>180){ui();lastUI=t}}
-if(t-lastDraw>(renderer?14:high?23:32)){draw(t);lastDraw=t}requestAnimationFrame(loop)}
+soundscape(t);if(t-lastDraw>=14){draw(t);lastDraw=t}requestAnimationFrame(loop)}
 let cdn=document.createElement('script'),ready=false
 function boot(){if(!ready){ready=true;init()}}
 cdn.onload=cdn.onerror=boot;cdn.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';document.head.append(cdn);setTimeout(boot,3500)
 </script></html>
+
 
 
 
