@@ -10,8 +10,11 @@ header{top:10px;left:12px;right:12px;display:flex;align-items:center;gap:16px;pa
 #home{container-type:inline-size;overflow-x:hidden;scrollbar-width:thin}#home h1{font:900 clamp(26px,12vw,55px)/.98 Arial,sans-serif;letter-spacing:-.055em;margin:12px 0 8px;white-space:nowrap} @supports(font-size:1cqw){#home h1{font-size:min(17.3cqw,57px)}}.fiction{color:#bdced0;font-size:11px;line-height:1.4;border-top:1px solid #ffffff2b;margin-top:12px;padding-top:10px}
 #sound{display:inline-block;white-space:nowrap}
 @media(max-width:440px){#home{padding:18px}#home p{font-size:12px}#home small{font-size:10px;margin:5px 0}#home button{font-size:14px}header{gap:3px;font-size:10px}#cash,#clock{font-size:12px}#sound{padding:6px 4px;font-size:10px}#crew{font-size:10px}}
-#caption{position:fixed;z-index:50;top:21%;left:50%;transform:translateX(-50%);background:#0a202bec;color:#fff3cf;border-left:4px solid #fcba45;border-radius:9px;padding:9px 15px;font:bold clamp(12px,1.3vw,19px) system-ui;text-align:center;width:max-content;max-width:90vw;pointer-events:none}</style><aside id="caption" hidden aria-live="polite"></aside><canvas id=view></canvas><canvas id=rain></canvas>
-<section id=home><small>Sector 58 • Haryana</small><h1>GURGAON<br><b>BUILDER</b></h1><small>Real-Life Tycoon</small><p>Build Gurgaon’s tallest skyline. Reach #1 before missed payments shut your company.</p><label for=company>Company name</label><input id=company value="Gurgaon Infra Co." maxlength=28><button hidden id=resume class=gold>Continue</button><button id=start class=gold>Career • Endless</button><button id=quick>Quick Shift • Deliver one Kothi</button><button id=listen>🔊 Raju aur Bablu ko suno</button><small id=saveInfo></small><p>WASD, arrows or tap to walk. Drag to orbit, scroll or +/− to zoom. E interacts. M or Tab opens fast travel.</p><small>Desktop WebGL recommended • Touch supported</small><div class="fiction">Fictional game inspired by Gurgaon. Builders, characters and events are invented. No affiliation with real developers or authorities.</div></section>
+#caption{position:fixed;inset:auto 0 0;z-index:60;background:#0b212f;color:#fff5ce;box-shadow:inset 0 2px #ffbf40;text-align:center;font:600 15px/29px system-ui;padding:0 6px;white-space:nowrap;pointer-events:none}
+body:has(#caption:not([hidden])) #ticker{visibility:hidden}
+@media(max-width:650px){#caption{font:600 11px/14px system-ui;white-space:normal;height:29px;padding-top:1px}body:has(#caption:not([hidden])) #home{max-height:calc(100dvh - 65px)}}
+</style><aside id="caption" hidden aria-live="polite"></aside><canvas id=view></canvas><canvas id=rain></canvas>
+<section id=home><small>Sector 58 • Haryana</small><h1>GURGAON<br><b>BUILDER</b></h1><small>Real-Life Tycoon</small><p>Build Gurgaon’s tallest skyline. Reach #1 before missed payments shut your company.</p><label for=company>Company name</label><input id=company value="Gurgaon Infra Co." maxlength=28><button hidden id=resume class=gold>Continue</button><button id=start class=gold>Career • Endless</button><button id=quick>Quick Shift • Deliver one Kothi</button><button id=listen>🔊 राजू और बबलू को सुनो</button><small id=voiceInfo>हिन्दी • Maya 2 / Offline</small><small id=saveInfo></small><p>WASD, arrows or tap to walk. Drag to orbit, scroll or +/− to zoom. E interacts. M or Tab opens fast travel.</p><small>Desktop WebGL recommended • Touch supported</small><div class="fiction">Fictional game inspired by Gurgaon. Builders, characters and events are invented. No affiliation with real developers or authorities.</div></section>
 <div id=hud hidden>
 <header><div id=brand></div><b id=cash></b><div id=clock></div><span id=crew></span><span id=saved></span><button id=quality>Low</button><button id=sound>Sound on</button><button id=pause>Ⅱ</button></header>
 <div id=goal></div><aside id=rank></aside><aside id=info></aside><div id=event hidden></div><div id=mini hidden></div><div id=reward hidden></div>
@@ -89,39 +92,57 @@ function robot(line,name){
  radioNode=audio.createBufferSource();radioNode.buffer=buf;radioNode.connect(fxBus);radioNode.start(0,0,Math.min(8,pos/rate))
 }
 
-function hush(){radioNode?.stop();radioNode=null;
+let dialogueId=0,requestVoice,offlineUntil=0;const mayaCache=new Map();function hush(){dialogueId++;requestVoice?.abort();radioNode?.stop();radioNode=null;
  talkTimers.forEach(clearTimeout);talkTimers=[];
  try{speech?.cancel()}catch{}
  $('caption').hidden=true
 }
 function say(...lines){
  hush()
- lines.forEach(([name,roman,hindi],i)=>{
- let play=()=>{
- if(document.hidden)return
- let c=$('caption');c.hidden=false;c.textContent=name+'  •  '+roman
- if(!on)return
- let done=false
- function chatter(){
- if(done||!on||c.hidden||!c.textContent.startsWith(name))return
- done=true
- robot(hindi,name)
+ const token=dialogueId,c=$('caption'),info=$('voiceInfo')
+ function status(t){if(info)info.textContent=t}
+ async function play(i){
+ if(token!==dialogueId||document.hidden)return
+ if(i>=lines.length){c.hidden=true;return}
+ let [name,,line]=lines[i],who=({Raju:'राजू',Bablu:'बबलू',Imran:'इमरान',Neha:'नेहा'})[name]||'साइट कॉल'
+ c.textContent=who+'  •  '+line;c.hidden=false
+ let started=performance.now(),ended=false
+ function next(){
+ if(ended||token!==dialogueId)return
+ ended=true;talkTimers.push(setTimeout(()=>play(i+1),Math.max(220,2300-performance.now()+started)))
  }
- if(!speech||!window.SpeechSynthesisUtterance)return chatter()
- let voices=speech.getVoices(),local=voices.filter(v=>v.localService)
- let v=local.find(v=>/^hi/i.test(v.lang))||local.find(v=>/^en.IN/i.test(v.lang))||local.find(v=>/^en/i.test(v.lang)&&/David|Mark|Male/i.test(v.name))||local[0]
- let hi=v&&/^hi/i.test(v.lang);if(!hi&&speechFailed)return chatter();let u=new SpeechSynthesisUtterance(hi?hindi:roman)
- if(v)u.voice=v
- u.lang=v?.lang||'en-IN';u.pitch=name==='Raju'?1.27:name==='Bablu'?.83:name==='Neha'?1.36:.98
- u.rate=name==='Raju'?1.08:1;u.volume=1
- u.onstart=()=>{done=true}
- u.onerror=err=>{if(err.error==='synthesis-failed')speechFailed=true;if(c.textContent===name+'  •  '+roman)chatter()}
- try{speech.speak(u)}catch{chatter()}
+ if(!on||!audio)return next()
+ let cast=({Raju:'Shaunak',Bablu:'Akshat',Neha:'Tanushree'})[name]||'Sreekar'
+ let key=cast+line,clip=mayaCache.get(key)
+ if(!clip&&Date.now()>offlineUntil){
+ let ctrl=requestVoice=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),3800)
+ try{
+ let res=await fetch('http://127.0.0.1:8080/v1/audio/speech',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({input:line,language:'hi',voice:cast,response_format:'wav'})})
+ if(!res.ok)throw Error()
+ clip=await audio.decodeAudioData(await res.arrayBuffer())
+ if(mayaCache.size>=24)mayaCache.delete(mayaCache.keys().next().value)
+ mayaCache.set(key,clip)
+ }catch{if(token===dialogueId)offlineUntil=Date.now()+30000}
+ finally{clearTimeout(timeout)}
  }
- if(i)talkTimers.push(setTimeout(play,i*3300));else play()
- })
- 
- talkTimers.push(setTimeout(()=>{$('caption').hidden=true},lines.length*3300))
+ if(token!==dialogueId||!on)return
+ if(clip){
+ status('हिन्दी • Maya 2 Native')
+ radioNode=audio.createBufferSource();radioNode.buffer=clip;radioNode.connect(fxBus);radioNode.onended=next;radioNode.start();return
+ }
+ let fallback=false
+ function synth(){
+ if(fallback||ended||token!==dialogueId)return
+ fallback=true;status('हिन्दी • Offline synth');robot(line,name);if(radioNode)radioNode.onended=next;else next()
+ }
+ let v=speech?.getVoices().find(v=>v.localService&&/^hi/i.test(v.lang))
+ if(!v||!window.SpeechSynthesisUtterance)return synth()
+ status('हिन्दी • Device voice')
+ let u=new SpeechSynthesisUtterance(line);u.voice=v;u.lang='hi-IN';u.pitch=name==='Raju'?1.16:name==='Bablu'?.86:1
+ u.onend=()=>{if(!fallback)next()};u.onerror=synth
+ try{speech.speak(u)}catch{synth()}
+ }
+ play(0)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()})
 function clang(){
@@ -150,7 +171,7 @@ function quarrel(e){
  }
  let opts=[0,1].map(n=>({line:f[8]+' '+(n?'Bablu':'Raju')+' ko',hint:n?'Bablu ki baat maano':'Raju ka saath do',cost:0,fn:()=>decide(n)}))
  opts.push(e.checked?{line:'Dono ko chai pe bulao',hint:'Thoda waqt lagega',cost:0,fn:()=>decide(2)}:{line:f[5],hint:'Pehle saboot, phir faisla',cost:0,fn:()=>{e.checked=true;clang();return 'keep'}})
- return {title:f[0],who:2,msg:e.checked?'🔎 '+f[6+right]:'Raju “'+f[1]+'” • Bablu “'+f[3]+'”',opts}
+ return {title:f[0],who:2,msg:e.checked?'🔎 '+f[6+right]:'Dono ki baat suno, phir saboot dekho.',opts}
 }
 function siteTalk(id){
  if(id==='fight'){
