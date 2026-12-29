@@ -10,8 +10,8 @@ header{top:10px;left:12px;right:12px;display:flex;align-items:center;gap:16px;pa
 #home{container-type:inline-size;overflow-x:hidden;scrollbar-width:thin}#home h1{font:900 clamp(26px,12vw,55px)/.98 Arial,sans-serif;letter-spacing:-.055em;margin:12px 0 8px;white-space:nowrap} @supports(font-size:1cqw){#home h1{font-size:min(17.3cqw,57px)}}.fiction{color:#bdced0;font-size:11px;line-height:1.4;border-top:1px solid #ffffff2b;margin-top:12px;padding-top:10px}
 #sound{display:inline-block;white-space:nowrap}
 @media(max-width:440px){#home{padding:18px}#home p{font-size:12px}#home small{font-size:10px;margin:5px 0}#home button{font-size:14px}header{gap:3px;font-size:10px}#cash,#clock{font-size:12px}#sound{padding:6px 4px;font-size:10px}#crew{font-size:10px}}
-</style><canvas id=view></canvas><canvas id=rain></canvas>
-<section id=home><small>Sector 58 • Haryana</small><h1>GURGAON<br><b>BUILDER</b></h1><small>Real-Life Tycoon</small><p>Build Gurgaon’s tallest skyline. Reach #1 before missed payments shut your company.</p><label for=company>Company name</label><input id=company value="Gurgaon Infra Co." maxlength=28><button hidden id=resume class=gold>Continue</button><button id=start class=gold>Career • Endless</button><button id=quick>Quick Shift • Deliver one Kothi</button><small id=saveInfo></small><p>WASD, arrows or tap to walk. Drag to orbit, scroll or +/− to zoom. E interacts. M or Tab opens fast travel.</p><small>Desktop WebGL recommended • Touch supported</small><div class="fiction">Fictional game inspired by Gurgaon. Builders, characters and events are invented. No affiliation with real developers or authorities.</div></section>
+#caption{position:fixed;z-index:50;top:21%;left:50%;transform:translateX(-50%);background:#0a202bec;color:#fff3cf;border-left:4px solid #fcba45;border-radius:9px;padding:9px 15px;font:bold clamp(12px,1.3vw,19px) system-ui;text-align:center;width:max-content;max-width:90vw;pointer-events:none}</style><aside id="caption" hidden aria-live="polite"></aside><canvas id=view></canvas><canvas id=rain></canvas>
+<section id=home><small>Sector 58 • Haryana</small><h1>GURGAON<br><b>BUILDER</b></h1><small>Real-Life Tycoon</small><p>Build Gurgaon’s tallest skyline. Reach #1 before missed payments shut your company.</p><label for=company>Company name</label><input id=company value="Gurgaon Infra Co." maxlength=28><button hidden id=resume class=gold>Continue</button><button id=start class=gold>Career • Endless</button><button id=quick>Quick Shift • Deliver one Kothi</button><button id=listen>🔊 Raju aur Bablu ko suno</button><small id=saveInfo></small><p>WASD, arrows or tap to walk. Drag to orbit, scroll or +/− to zoom. E interacts. M or Tab opens fast travel.</p><small>Desktop WebGL recommended • Touch supported</small><div class="fiction">Fictional game inspired by Gurgaon. Builders, characters and events are invented. No affiliation with real developers or authorities.</div></section>
 <div id=hud hidden>
 <header><div id=brand></div><b id=cash></b><div id=clock></div><span id=crew></span><span id=saved></span><button id=quality>Low</button><button id=sound>Sound on</button><button id=pause>Ⅱ</button></header>
 <div id=goal></div><aside id=rank></aside><aside id=info></aside><div id=event hidden></div><div id=mini hidden></div><div id=reward hidden></div>
@@ -46,6 +46,124 @@ const $=id=>document.getElementById(id),cash=n=>'₹'+Math.round(1000*n).toLocal
 let s=null,mode='intro',audio,on=true,angle=.78,zoom=1,sceneDirty=true,high=false,player,people=[],vehicles=[],glints=[],rail=[],demoBits=[],stamp=0,lastUI=0,lastDraw=0,cinema=0,follow=null,panX=0,panZ=0,focusZoom=1,tab='',dirty=true,storageOK=true,drag,down,keys=new Set(),joy=[0,0],inMotion=false,target=null,labels=[],lastSave=0,near=-1,celebrate=0,fxText='',signs=[],jib=[],idleFrame=0
 // All sound is synthesized in this page. Three buses share one limiter and mute.
 let master,fxBus,musicBus,airBus,ringBus,noiseBuffer,ambience={},nextMusic=0,beat=0,nextStorm=0,lastTrain=-1,lastHorn=0,weatherKey='',lastFloor=-5
+
+// Site radio • local Hindi voice when available, Roman Hindi on other devices
+let speech=window.speechSynthesis,talkTimers=[],hammerAt=0
+$('listen').onclick=()=>{unlock();mix(true);let f=fights[0];say(['Raju',f[1],f[2]],['Bablu',f[3],f[4]])}
+let radioNode,speechFailed=false
+function robot(line,name){
+ if(!audio||!on)return
+ radioNode?.stop()
+ let rate=22050,buf=audio.createBuffer(1,rate*8,rate),data=buf.getChannelData(0)
+ let vowels={'अ':'a','आ':'A','ा':'A','इ':'i','ि':'i','ई':'I','ी':'I','उ':'u','ु':'u','ऊ':'U','ू':'U','ए':'e','े':'e','ै':'E','ऐ':'E','ो':'o','ओ':'o','ौ':'O','औ':'O'}
+ let form={a:[560,1460,2550],A:[805,1230,2650],i:[390,2140,2900],I:[290,2310,3100],u:[430,1140,2450],U:[320,830,2280],e:[435,2030,2710],E:[635,1860,2650],o:[455,890,2440],O:[570,980,2510]}
+ let seq=[]
+ for(let w of line.split(' ')){
+ for(let j=0;j<w.length;j++){
+ let c=w[j],v=vowels[c]
+ if(v)seq.push(v)
+ else if(/[क-ह]/.test(c)){seq.push(c);if(/[क-ह]/.test(w[j+1]||'')||w[j+1]==='ं'||w.length===1)seq.push('a')}
+ else if(c==='ं'||c==='ँ')seq.push('न')
+ else if(/[।!?،,]/.test(c))seq.push(' ')
+ }
+ seq.push(' ')
+ }
+ let pos=0,phase=0,base=name==='Raju'?160:name==='Bablu'?109:name==='Neha'?194:128
+ for(let [j,c] of seq.entries()){
+ let v=form[c],nas=/[णनम]/.test(c),li=/[रलवय]/.test(c),hiss=/[सशषहफ]/.test(c),soft=/[गघदधडढजबभ]/.test(c),breath=/[खघछझठढथधफभ]/.test(c)
+ let dur=c===' '?.064:v?(/[aiu]/.test(c)?.084:.138):nas?.082:li?(c==='र'?.034:.066):hiss?.092:.069
+ let n=Math.floor(rate*dur),f=v||(nas?[270,1160,2090]:li?[380,c==='य'?2070:c==='व'?890:1450,2300]:[440,1580,2570])
+ let reson=f.map((hz,i)=>{let d=Math.exp(-Math.PI*[90,125,170][i]/rate);return [2*d*Math.cos(6.283*hz/rate),d*d,0,0]})
+ let start=pos,peak=.001
+ for(let i=0;i<n&&pos<data.length;i++,pos++){
+ let t=i/n,env=Math.min(1,t*10,(1-t)*8),pitch=base*(1+.105*Math.sin(j*.78+t*.78)-.15*j/seq.length)
+ phase=(phase+pitch/rate)%1
+ let src=(phase<.18?1:-.22),noise=Math.random()*2-1,out=0
+ if(c===' ')continue
+ for(let [k,r] of reson.entries()){let a=src+r[0]*r[2]-r[1]*r[3];r[3]=r[2];r[2]=a;out+=a*[1,1.42,1.1][k]}
+ let val=v||nas||li?out:hiss?noise*(c==='ह'?1:Math.sin(i*2)):((soft?out*.018:0)+(t>.45&&t<(breath?.99:.66)?noise:0))
+ data[pos]=val*env;peak=Math.max(peak,Math.abs(data[pos]))
+ }
+ for(let i=start;i<pos;i++)data[i]*=(v?.47:li?.33:nas?.24:hiss?.105:.17)/peak
+ }
+ radioNode=audio.createBufferSource();radioNode.buffer=buf;radioNode.connect(fxBus);radioNode.start(0,0,Math.min(8,pos/rate))
+}
+
+function hush(){radioNode?.stop();radioNode=null;
+ talkTimers.forEach(clearTimeout);talkTimers=[];
+ try{speech?.cancel()}catch{}
+ $('caption').hidden=true
+}
+function say(...lines){
+ hush()
+ lines.forEach(([name,roman,hindi],i)=>{
+ let play=()=>{
+ if(document.hidden)return
+ let c=$('caption');c.hidden=false;c.textContent=name+'  •  '+roman
+ if(!on)return
+ let done=false
+ function chatter(){
+ if(done||!on||c.hidden||!c.textContent.startsWith(name))return
+ done=true
+ robot(hindi,name)
+ }
+ if(!speech||!window.SpeechSynthesisUtterance)return chatter()
+ let voices=speech.getVoices(),local=voices.filter(v=>v.localService)
+ let v=local.find(v=>/^hi/i.test(v.lang))||local.find(v=>/^en.IN/i.test(v.lang))||local.find(v=>/^en/i.test(v.lang)&&/David|Mark|Male/i.test(v.name))||local[0]
+ let hi=v&&/^hi/i.test(v.lang);if(!hi&&speechFailed)return chatter();let u=new SpeechSynthesisUtterance(hi?hindi:roman)
+ if(v)u.voice=v
+ u.lang=v?.lang||'en-IN';u.pitch=name==='Raju'?1.27:name==='Bablu'?.83:name==='Neha'?1.36:.98
+ u.rate=name==='Raju'?1.08:1;u.volume=1
+ u.onstart=()=>{done=true}
+ u.onerror=err=>{if(err.error==='synthesis-failed')speechFailed=true;if(c.textContent===name+'  •  '+roman)chatter()}
+ try{speech.speak(u)}catch{chatter()}
+ }
+ if(i)talkTimers.push(setTimeout(play,i*3300));else play()
+ })
+ 
+ talkTimers.push(setTimeout(()=>{$('caption').hidden=true},lines.length*3300))
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()})
+function clang(){
+ voice(245,93,.13,0,.19,'triangle');voice(2850,540,.09,0,.23,'noise')
+ for(let f of [970,1493,2312])voice(f,f*.98,.29,0,.048)
+}
+const fights=[
+ ['Hathoda kiska?','Mera hathoda leke bolta hai, apna laa!','मेरा हथौड़ा लेके बोलता है, अपना ला!','Arre mera hai! Neeche naam padh!','अरे मेरा है! नीचे नाम पढ़!','Handle palto','Raju ka R khuda hai.','Bablu ka B khuda hai.','Hathoda'],
+ ['Chai ka hisaab','Bablu ne meri parchi pe chhe chai likhwa di!','बबलू ने मेरी पर्ची पे छह चाय लिखवा दी!','Chai maine pi, samose kisne khaaye?','चाय मैंने पी, समोसे किसने खाए?','Tapri ki parchi dekho','Bablu ke naam chhe chai. Raju ka bill paid.','Raju ke chhe samose. Bablu ki chai paid.','Paid parchi'],
+ ['Overtime ka panga','Kal shuttering maine kholi thi!','कल शटरिंग मैंने खोली थी!','Toh raat ko main kya, patang uda raha tha?','तो रात को मैं क्या, पतंग उड़ा रहा था?','Gate register dekho','Raat ki entry sirf Raju ki hai.','Raat ki entry sirf Bablu ki hai.','Overtime credit'],
+ ['Reel ka director','Mera phone leke reel bana raha tha!','मेरा फोन लेके रील बना रहा था!','Director sahab, camera kaun pakda tha?','डायरेक्टर साहब, कैमरा कौन पकड़ा था?','Reel ka pehla shot dekho','Raju mixer pe tha, Bablu reel bana raha tha.','Bablu mixer pe tha, Raju reel bana raha tha.','Phone rakhne ka zimma'],
+ ['Tiffin ka raaz','Mere parathe gaayab hain, bhaiya!','मेरे पराठे गायब हैं, भैया!','Dabba khol! Ye toh meri lauki hai!','डब्बा खोल! ये तो मेरी लौकी है!','Dabbe ka dhakkan dekho','Laal dabbe pe Raju ki parchi hai.','Laal dabbe pe Bablu ki parchi hai.','Laal dabba']
+]
+function quarrel(e){
+ let f=fights[e.which],right=e.roll<.5?0:1
+ function decide(n){
+ let ok=n===right,peace=n===2
+ trust(2,peace?3:ok?6:-6)
+ if(ok)s.boost=s.time+18
+ else s.halt=Math.max(s.halt,s.time+(peace?4:9))
+ s.nextFight=s.time+65+Math.random()*30
+ s.disputes=(s.disputes||0)+1
+ sfx(ok?'cash':peace?'chai':'oops')
+ let reply=peace?['Imran','Chai meri, agli shift tum dono ki!','चाय मेरी, अगली शिफ्ट तुम दोनों की!']:ok?['Bablu','Theek hai boss, ab dekho speed!','ठीक है बॉस, अब देखो स्पीड!']:['Raju','Bina sune faisla? Pehle hisaab karo!','बिना सुने फैसला? पहले हिसाब करो!']
+ say(reply);news(ok?'Faisla sahi • crew ne raftaar badha di!':peace?'Sulah ho gayi • dono chai pe.':'Galat faisla • crew ne kaam rok diya.')
+ }
+ let opts=[0,1].map(n=>({line:f[8]+' '+(n?'Bablu':'Raju')+' ko',hint:n?'Bablu ki baat maano':'Raju ka saath do',cost:0,fn:()=>decide(n)}))
+ opts.push(e.checked?{line:'Dono ko chai pe bulao',hint:'Thoda waqt lagega',cost:0,fn:()=>decide(2)}:{line:f[5],hint:'Pehle saboot, phir faisla',cost:0,fn:()=>{e.checked=true;clang();return 'keep'}})
+ return {title:f[0],who:2,msg:e.checked?'🔎 '+f[6+right]:'Raju “'+f[1]+'” • Bablu “'+f[3]+'”',opts}
+}
+function siteTalk(id){
+ if(id==='fight'){
+ let e=s.event;e.which=(s.disputes||0)%fights.length;delete e.actor
+ let f=fights[e.which];hit(0);clang();say(['Raju',f[1],f[2]],['Bablu',f[3],f[4]])
+ }else if(id==='offer')say(['Neha','Builder ji, file dekhi? Deal pakki karein?','बिल्डर जी, फाइल देखी? डील पक्की करें?'])
+ else if(id==='paan')say(['Imran','Paan nahi, paint bola tha, Raju!','पान नहीं, पेंट बोला था, राजू!'])
+ else if(id==='reel')say(['Raju','Bas ek take aur, boss!','बस एक टेक और, बॉस!'])
+ else if(id==='audit')say(['Imran','Saab, deewar mein daraar hai!','साब, दीवार में दरार है!'])
+ else if(id==='ritual')say(['Imran','Nariyal taiyaar hai, shuru karein?','नारियल तैयार है, शुरू करें?'])
+ else if(id==='flood')say(['Bablu','Naav mangwa lo, site pe nadi aa gayi!','नाव मंगवा लो, साइट पे नदी आ गई!'])
+}
+
 function unlock(){
  if(!audio){
   let Context=window.AudioContext||window.webkitAudioContext;if(!Context)return
@@ -53,7 +171,7 @@ function unlock(){
   master=audio.createGain();master.gain.value=on?.79:0;master.connect(audio.destination)
   let limiter=audio.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=7;limiter.ratio.value=7;limiter.attack.value=.004;limiter.release.value=.16;limiter.connect(master)
   function bus(n){let b=audio.createGain();b.gain.value=n;b.connect(limiter);return b}
-  fxBus=bus(.88);musicBus=bus(.105);airBus=bus(.56)
+  fxBus=bus(.88);musicBus=bus(.025);airBus=bus(.56)
   noiseBuffer=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate)
   let data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
   for(let [id,f,q] of [['rain',3700,.65],['wind',380,.75]]){
@@ -67,7 +185,7 @@ function unlock(){
 for(const ev of ['pointerdown','click','keydown','touchend'])document.addEventListener(ev,unlock,{capture:true,passive:true})
 function mix(n){on=n;let b=$('sound');b.textContent=n?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(n));if(!audio)return
  if(on)unlock();master.gain.cancelScheduledValues(audio.currentTime);master.gain.setTargetAtTime(n?.79:0,audio.currentTime,.004)
- if(!n){endRing();navigator.vibrate?.(0)}else{tone(760);if(s?.event?.ring)sfx('ring')}
+ if(!n){hush();endRing();navigator.vibrate?.(0)}else{tone(760);if(s?.event?.ring)sfx('ring')}
 }
 function voice(a,b,d,at=0,amp=.12,type='sine',bus=fxBus,attack=.008){
  if(!audio||!on||!bus)return
@@ -109,6 +227,7 @@ function soundscape(t){
  let live=mode==='play'&&on&&!document.hidden,water=live&&wet(),dust=live&&s.smog>s.time,now=audio.currentTime,tag=live?(water?'wet':dust?'dust':'dry'):'quiet'
  if(tag!==weatherKey){weatherKey=tag;ambience.rain.gain.setTargetAtTime(water?.14:0,now,.19);ambience.wind.gain.setTargetAtTime(live?(dust?.25:.04):0,now,.25);if(water)nextStorm=now+.85}
  if(!live)return
+ if(s.job&&!blocked()&&now>hammerAt&&!s.event){hammerAt=now+2.2+Math.random()*1.7;clang();voice(177,61,.18,.29,.18,'triangle');voice(600,2100,.47,.48,.08,'noise')}
  if(water&&now>=nextStorm){sfx('thunder');nextStorm=now+9+Math.random()*7}
  if(dust)ambience.wind.f.value=370+126*Math.sin(now*1.6)
  let train=Math.floor((t+4700)/20000)
@@ -154,9 +273,9 @@ function read(){try{let v=JSON.parse(localStorage.getItem(key));return v?.versio
 function news(t){s.news=s.company+' • '+t;dirty=true}
 function cheer(t){celebrate=2.3;fxText=t;if(t.includes('Rank'))sfx('rank');else if(t.includes('badge'))sfx('cash')}
 function trust(i,n){s.t[i]=clamp(s.t[i]+n,0,100);if(n<0){s.exit={x:player.x,z:player.z,i,poach:false};sceneDirty=true}dirty=true}
-function start(old,quick=false){unlock();lastTrain=-1;nextMusic=0;lastHorn=audio?.currentTime||0
+function start(old,quick=false){hush();hammerAt=0;unlock();lastTrain=-1;nextMusic=0;lastHorn=audio?.currentTime||0
 s=old||{version:3,company:$('company')?.value.trim()||s?.company||'Gurgaon Infra Co.',time:0,c:90,b:0,floors:0,tall:0,streak:0,best:99,plot:0,kind:0,n:1,f:0,job:0,t:[65,58,73,56,59],h:3,m:1,senior:0,raise:0,stock:10,crew:7,rivals:[0,0,0],loans:[],miss:0,pending:[],a:3,r:2,water:2,diesel:3,budget:0,quality:100,cracks:0,offences:0,leave:0,away:0,rain:0,pump:0,smog:0,boost:0,hike:0,halt:0,freeze:0,notice:0,jeep:0,car:0,seal:0,party:0,truck:null,seen:{},cool:{},queue:[],event:null,next:29,loss:128,player:{x:1.25,z:6.42},dealer:{x:8,z:7},sector:65,offer:0,bid:0,files:0,news:'Neha plot ki file lekar aa rahi hai.',tip:'',tipUntil:0,history:[],lastPay:0,spent:0}
-s.quick=quick;s.loot??=[];if(s.event&&!s.event.duration&&!s.event.ring&&!s.event.answered&&!s.event.actor)s.event.actor={x:0,z:5};s.benched??=false;player=s.player;mode=old?'play':'sweep';cinema=old?3:0;sceneDirty=dirty=true;tab='';target=follow=null;keys.clear();angle=old?.6:-.26;zoom=1;near=-1;lastSave=s.time;$('home').hidden=true;$('hud').hidden=!old;save();ui()}
+s.quick=quick;s.loot??=[];if(s.event&&s.event.id!=='fight'&&!s.event.duration&&!s.event.ring&&!s.event.answered&&!s.event.actor)s.event.actor={x:0,z:5};s.benched??=false;player=s.player;mode=old?'play':'sweep';cinema=old?3:0;sceneDirty=dirty=true;tab='';target=follow=null;keys.clear();angle=old?.6:-.26;zoom=1;near=-1;lastSave=s.time;$('home').hidden=true;$('hud').hidden=!old;save();ui()}
 let existing=read()
 if(existing){$('resume').hidden=false;$('resume').textContent='Continue • '+existing.company+' · Day '+(1+Math.floor(existing.time/40));$('company').value=existing.company;$('start').className='';$('saveInfo').textContent='New company replaces the saved run.'}
 if(!storageOK)$('saveInfo').textContent='Browser storage blocked. Continue unavailable.'
@@ -181,7 +300,7 @@ function fresh(id){return s.time-(s.seen[id]??-999)>300}
 function caller(k){return k.startsWith('water')?['🚛','Tanker Bhai','Do ghante mein aa rahe hain!']:k==='delay'?['👩🏽','Neha • Client','Registry ki baat karni hai']:k==='poach'?['🧑🏽‍💼','BrickNova Rival','Double salary. Deal?']:k==='freeze'?['🏦','Bank','Account verification']:k==='toll'?['🚚','Sameer','Toll pe truck atka hai']:['👷🏽','Imran • Head Mistri','Site pe ek scene ho gaya!']}
 function takeCall(answer){let e=s.event;if(!e?.ring)return
 endRing();sfx(answer?'answer':'decline');e.ring=false;e.answered=true;e.at=s.time;tab='';dirty=true
-if(answer){save();return}
+if(answer){let who=caller(e.id)[1];say(e.id.startsWith('water')?[who,'Do ghante aur, tanker jam mein hai!','दो घंटे और, टैंकर जाम में है!']:e.id==='poach'?[who,'Double tankha! Mistri bhej do!','डबल तनख्वाह! मिस्त्री भेज दो!']:e.id==='power'?[who,'Diesel khatam, mixer band!','डीज़ल खत्म, मिक्सर बंद!']:e.id==='delay'?[who,'Payment parson pakka!','पेमेंट परसों पक्का!']:[who,'Saab, ek dikkat aa gayi!','साब, एक दिक्कत आ गई!']);save();return}
 let d=eventData(),i=d.opts.findIndex(o=>!o.cost&&!o.line.includes('jugaad'))
 if(e.id==='poach')i=2
 if(e.id==='delay')i=0
@@ -192,10 +311,11 @@ function show(id,secs=0){s.event={id,at:s.time,duration:secs,roll:Math.random(),
 let phone=id.startsWith('water')||['delay','poach','toll','power','strike','freeze'].includes(id)
 if(phone){Object.assign(s.event,{ring:true,timeout:s.time+12,duration:0,ringAt:s.time+2.4});sfx('ring');navigator.vibrate?.([90,60,90])}
 else if(!secs){s.event.actor={x:s.dealer?.x??clamp(player.x-4,-8,20),z:s.dealer?.z??player.z+1};s.dealer=null}
+siteTalk(id);if(id==='fight'){save();return}
 if(id==='bablu'){s.helmet=s.time+6;sfx('roll')}
 else if(id==='reel')sfx('boing')
 else if(['notice','audit','seal','inspection','grap','stay'].includes(id))sfx('audit')
-else if(!phone){if(id==='paan'||id==='chai')sfx('oops');else if(['gift','smile'].includes(id))sfx('cash');else if(secs)tone(840,.22);else {sfx('crisis');s.event.chime=s.time+2.4}}save()}
+else if(!phone){if(id==='paan'||id==='chai')sfx('oops');else if(['gift','smile'].includes(id))sfx('cash');else if(secs)tone(840,.22);else {sfx('crisis');if(id!=='offer')s.event.chime=s.time+2.4}}save()}
 function offer(next=false){if(s.booking){next=false;s.offer=s.booking.kind}if(next)s.offer=1+s.offer%5;s.kind=s.offer;s.n=jobs[s.kind][1];s.titles??={};let file=s.b+'-'+s.offer;s.titles[file]??={read:false,result:['Tehsildar file mein mutation missing','Kisan ke pote ka active stay order','Purani objection resolved'][Math.floor(Math.random()*3)]};s.files=s.titles[file].read;s.dispute=s.titles[file].result;show('offer')}
 function balance(){return land()+deposit()-(s.booking?.paid||0)}
 function topup(){let n=Math.max(0,balance()-s.c);if(!n)return
@@ -215,7 +335,7 @@ function roundDone(){
 mode='round';$('hud').hidden=true;$('home').hidden=false
 $('home').innerHTML='<small>Quick Shift • complete</small><h2>Chabiyan mil gayi!</h2><p>'+esc(s.company)+' delivered the Kothi in '+Math.ceil(s.time)+'s.<br>Cash '+cash(s.c)+' · Escrow returned<br>Rating '+rep()+' · Rank #'+rank()+'</p><button class=gold id=again>Play Again</button><button id=menu>Career menu</button>'
 $('again').onclick=()=>start(null,true);$('menu').onclick=()=>location.reload();sfx('rank')}
-function finish(){endRing();sfx('slab');s.job=0;s.f++;s.floors++;s.tall=Math.max(s.tall,s.f);let late=s.time>s.dead,v=Math.round(pay()*(late?(s.jv?.45:.72):1))-(s.biana||0);s.biana=0
+function finish(){endRing();say(['Imran','Shabaash! Slab taiyaar hai!','शाबाश! स्लैब तैयार है!']);sfx('slab');s.job=0;s.f++;s.floors++;s.tall=Math.max(s.tall,s.f);let late=s.time>s.dead,v=Math.round(pay()*(late?(s.jv?.45:.72):1))-(s.biana||0);s.biana=0
 trust(0,late?-7:3);sceneDirty=true
 if(s.delayed||s.t[0]<45){s.pending.push({at:s.time+80,v});news('OC/CC file pending • payment in two days.');s.delayed=false}else payout(v)
 if(s.floors===1)cheer('Pehli slab! 🪔')
@@ -231,6 +351,7 @@ function eventData(){
 let e=s.event,k=e.id,roll=e.roll,good=s.t[2]>64,offender=s.offences>=2,opts=[],title='',msg='',who=2
 let opt=(line,hint,cost,fn)=>opts.push({line,hint,cost,fn}),wait=n=>s.halt=Math.max(s.halt,s.time+n),fast=n=>s.boost=s.time+n
 let fields=(a,b,c=0)=>{title=a;msg=b;who=c}
+if(k==='fight')return quarrel(e)
 if(k==='offer'){
 fields('Neha • Sector 58',jobs[s.kind][0]+' · '+s.n+' floors · '+(s.n+2)+' din · '+cash(pay()*s.n)+' contract',4)
 let due=balance()
@@ -360,7 +481,7 @@ if(d===4||d===12){s.leave=s.time+40;queue('holiday');news((d===4?'Holi':'Diwali'
 if(d===8)queue('festival')
 if(s.holiday===day()){s.halt=s.time+40;news('Paid holiday ka vaada nibhaya.')}
 s.crew=8;s.stock=10;sceneDirty=true}
-function blocked(){return !s.plot?'':s.benched?'Helpers on bench':s.f>=3&&!s.senior?'Senior Mistri missing':short()?'Crew short':s.strike?'Union strike':s.seal>s.time?'Site sealed':s.waterStop?'Tanker pending':s.powerStop?'DG empty':s.smog>s.time&&!s.nets?'GRAP-III':s.halt>s.time?'Hold '+left(s.halt):''}
+function blocked(){return s.event?.id==='fight'?'Bahas • faisla karo':!s.plot?'':s.benched?'Helpers on bench':s.f>=3&&!s.senior?'Senior Mistri missing':short()?'Crew short':s.strike?'Union strike':s.seal>s.time?'Site sealed':s.waterStop?'Tanker pending':s.powerStop?'DG empty':s.smog>s.time&&!s.nets?'GRAP-III':s.halt>s.time?'Hold '+left(s.halt):''}
 function releaseBench(){let n=bench();s.h-=n;s.releaseAt=0;s.benched=false;sceneDirty=true;news(n+' bench helpers released.');sceneDirty=true}
 function benchClock(){if(!bench()){s.releaseAt=0;return}if(!s.releaseAt)s.releaseAt=s.time+40;if(s.time>=s.releaseAt)releaseBench()}
 function tick(dt){
@@ -382,6 +503,7 @@ if(s.audit&&s.time>=s.audit){if(s.cracks){queue('audit',true);s.seal=s.time+180;
 if(s.time>=s.loss)loss()
 if(s.time>=s.next&&!s.event&&!s.queue.length)schedule()
 nextEvent()
+if(s.job&&!blocked()&&!s.event&&s.job>.32&&helpers()>=2&&s.time>=(s.nextFight||0))show('fight')
 if(s.job&&!blocked()){
 if(wet()&&!s.wetTrust){s.wetTrust=true;trust(2,-1);news('Covered work only • free chai tapri pe.')}
 s.job+=dt*speed()
@@ -410,7 +532,7 @@ if(i===9||i===11){tab='map';return}
 if(i===10){s.car=s.time+10;sceneDirty=true;tip('BrickNova: Imran ji, ride chahiye?');return}
 if(i===5||i===6){tab=i===5?'market':'bank';return}
 let msg=''
-if(i===0){sfx('chai');if(!wet()&&!spend(.5))return;trust(2,wet()?6:3);msg=wet()?'Baarish ki chai free!':'Tapri pe sabka mood set.'}
+if(i===0){sfx('chai');if(!wet()&&!spend(.5))return;say(['Raju','Adrak extra, bill boss ke naam!','अदरक एक्स्ट्रा, बिल बॉस के नाम!']);trust(2,wet()?6:3);msg=wet()?'Baarish ki chai free!':'Tapri pe sabka mood set.'}
 if(i===1){if(!spend(1))return;s.ritual=true;trust(0,5);msg='Diya jala, Meera khush!';if(s.event?.id==='ritual')s.event=null}
 if(i===2){if(s.event?.id==='reel')resolve(0);s.distraction=s.time+35;s.boost=s.time+8;msg='Reel band, ab real kaam!'}
 if(i===3){sfx('bark');trust(2,2);s.dog=s.time+6;msg='Biscuit mila! Sheru ne site approve kar di.'}
@@ -462,7 +584,7 @@ else if(id==='custom'){let v=+$('amount').value;if(spend(v)){s.halt=s.time+22-v*
 else tab=tab===id?'':id
 dirty=true;save();ui()}
 document.onclick=e=>{let b=e.target.closest('[data-a]');if(b)action(b.dataset.a)}
-function pause(){if(mode==='play'){mode='pause';save()}else if(mode==='pause')mode='play';$('pause').textContent=mode==='pause'?'▶':'Ⅱ';keys.clear()}
+function pause(){hush();if(mode==='play'){mode='pause';save()}else if(mode==='pause')mode='play';$('pause').textContent=mode==='pause'?'▶':'Ⅱ';keys.clear()}
 $('pause').onclick=pause;$('sound').onclick=()=>mix(!on)
 onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(mode==='play'&&['KeyE','KeyM','Tab','Equal','NumpadAdd','Minus','NumpadSubtract'].includes(e.code)){e.preventDefault();if(e.repeat)return
 if(e.code==='KeyE')interact();else if(e.code==='KeyM'||e.code==='Tab')action('map');else zoom=clamp(zoom*(e.key==='-'?.86:1.16),.55,1.85);return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)pause()}else keys.add(e.key.toLowerCase())}
@@ -742,10 +864,10 @@ let skyColor=haze?'#bcab91':raining?'#8898a1':dusk>.3?'#e8b488':'#c7c9bf',C=Math
 let intro=mode==='intro',small=W<850,k=s?.event?.id,viewH=s?.completed?.f??s?.f??0
 let focus=s?.exit?.poach?s.exit:k==='toll'?{x:3,z:8}:['paan','reel','chai'].includes(k)?{x:0,z:3}:k==='poach'?{x:3,z:7}:k?.startsWith('water')?{x:-5,z:6}:k==='flood'?{x:0,z:3}:k==='offer'?player:null
 if(s?.event&&s.time-s.event.at>3.5&&!s.exit?.poach)focus=null
-if(s?.event?.actor&&!s.exit?.poach){let p=s.event.actor;focus={x:(p.x+player.x)/2,z:(p.z+player.z)/2}}
+if(k==='fight')focus={x:0,z:5};else if(s?.event?.actor&&!s.exit?.poach){let p=s.event.actor;focus={x:(p.x+player.x)/2,z:(p.z+player.z)/2}}
 else if(s&&!focus&&(Math.abs(player.x)>5||Math.abs(player.z)>7))focus=player
-panX+=((focus?.x||0)-panX)*.09;panZ+=((focus?.z||0)-panZ)*.09;focusZoom+=((s?.event?.actor?1.65:focus?1.15:1)-focusZoom)*.08
-cx=W*(intro?.654:small&&s?.event&&!s.event.duration?.32:small?.5:.46);cy=H*(intro?.65:s?.event?.actor?.46:.60)
+panX+=((focus?.x||0)-panX)*.09;panZ+=((focus?.z||0)-panZ)*.09;focusZoom+=((k==='fight'?1.94:s?.event?.actor?1.65:focus?1.15:1)-focusZoom)*.08
+cx=W*(intro?.654:k==='fight'?.5:small&&s?.event&&!s.event.duration?.32:small?.5:.46);cy=H*(intro?.65:k==='fight'?.43:s?.event?.actor?.46:.60)
 scale=Math.min(H/Math.max(18,viewH*3.35+10),W/(intro?32:small?20:33))*zoom*focusZoom
 cx-=scale*(C*panX-S*panZ);cy-=scale*E*(S*panX+C*panZ)
 boxes[tail].z=5.5+.29*Math.sin(t*(s?.dog>s?.time?.018:.004));if(renderer)matrix(boxes[tail],tail)
@@ -759,9 +881,10 @@ p.x=-3.3+(j%5)*1.49+.36*Math.sin(shift);p.z=j<5?3.84+.29*Math.cos(shift):-4.1-(j
 if(s&&j===0&&!raining){p.x=-5.2;p.z=Math.sin(shift*.75)*3.5}
 if(s&&j===1&&!raining){p.x=5;p.z=2+Math.cos(shift)*2}
 if(s&&j>=active()+s.m+s.senior){p.x=-6.5+(j%4)*.8;p.z=6.2}
+if(k==='fight'&&j<2){let u=clamp((s.time-s.event.at)*1.35,0,1);p.x+=((j?1:-1)*(1.28+.14*Math.sin(t*.009))-p.x)*u;p.z+=(5.25-p.z)*u}
 if(s&&j===2&&['reel','paan','strike','chai'].includes(k)){let q=clamp((s.time-s.event.at)/1.4,0,1);p.x+=(player.x-1-p.x)*q;p.z+=(player.z-p.z)*q}}
-let stride=(p.helper!=null||p===player&&inMotion||p===s?.exit||p===s?.dealer)?.23*Math.sin(t*.016):0
-for(let {b,x,z,leg,i} of bits){b.x=p.x+x;b.z=p.z+z+stride*leg;if(renderer)matrix(b,i)}}
+let arguing=k==='fight'&&p.helper<2;let stride=arguing?.055*Math.sin(t*.02):(p.helper!=null||p===player&&inMotion||p===s?.exit||p===s?.dealer)?.23*Math.sin(t*.016):0
+for(let {b,x,z,leg,i} of bits){let wave=arguing&&leg&&Math.abs(x)>.5&&Math.sign(x)===(p.helper?-1:1)?(.5+.5*Math.sin(t*.014+p.helper*3)):0;b.x=p.x+x+Math.sign(x)*wave*.38;b.z=p.z+z+stride*leg;if(arguing){b.baseY??=b.y;b.y=b.baseY+wave*.78}if(renderer)matrix(b,i)}}
 for(let {b,i,slat,top} of demoBits){if(slat===-1){b.h=Math.max(.03,s.job*1.68);b.y=top+b.h/2}else{b.d=clamp((s.job*11-slat)*3.35,.01,6.7);b.z=-3.35+b.d/2}if(renderer)matrix(b,i)}
 for(let {b,i,j,dir,z} of vehicles){b.z=((t*(.003+j%3*.0007)+j*7.3)%35-17.5)*dir+z;if(renderer)matrix(b,i)}
 for(let {b,i,z} of rail){b.z=((t*.0028+22)%56)-19+z;if(b.orig==null)b.orig=b.y;b.y=Math.abs(b.z)>18?-80:b.orig;if(renderer)matrix(b,i)}
@@ -794,7 +917,8 @@ if(haze||high){r.fillStyle='#dfce9a83';for(let i=0;i<65;i++)r.fillRect((t*.009+9
 if(s.dog>s.time)word(3,5.5,1.72,'♥',22,'#f75037')
 if(s.ritual)word(-3.5,5.1,1.4,'🔥',17,white)
 if(k==='reel'&&s.event.actor)word(s.event.actor.x+.6,s.event.actor.z,2.2,'📱',19,white)
-if(s.event?.actor){let n=s.event.actor;word(n.x,n.z,3.7,'❗',22,yellow);if(k==='paan'||k==='reel')word(n.x,n.z,4.4,k==='paan'?'Bhaiya, wall pe laal design!':'Reel ka time!',14,'#481f19')}
+if(k==='fight'){for(let {p} of people)if(p.helper<2){let [x,y]=point(p.x,p.z,3.75+.1*Math.sin(t*.01));r.save();r.fillStyle=p.helper?'#14536b':'#912e20';r.fillRect(x-38,y-12,76,24);r.fillStyle='white';r.font='bold 14px Arial';r.fillText(p.helper?'Bablu !':'Raju !',x,y);r.restore()}}
+else if(s.event?.actor){let n=s.event.actor;word(n.x,n.z,3.7,'❗',22,yellow);if(k==='paan'||k==='reel')word(n.x,n.z,4.4,k==='paan'?'Bhaiya, wall pe laal design!':'Reel ka time!',14,'#481f19')}
 else if(s.event&&s.event.id!=='offer'){let p=people.find(a=>a.p.helper===2)?.p||player;word(p.x,p.z,3.55,'❗',20,yellow)}
 if(s.cracks)word(1.4,3,1.5,'⚡',21,'#ff5935')
 if(s.exit?.poach)word(s.exit.x,s.exit.z,4.4,'Imran → BrickNova',13,'#311c11')
